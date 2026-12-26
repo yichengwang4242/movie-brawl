@@ -10,6 +10,8 @@ Hong Kong and Mainland Chinese films and television series.
 
 ![Server-authoritative card battle](docs/screenshots/battle.jpg)
 
+![Card collection with film characters](docs/screenshots/collection.jpg)
+
 ## Why I Built This Game
 
 I have always loved Hong Kong cinema, especially nostalgic classics that carry
@@ -26,7 +28,7 @@ battler that can keep growing over time.
   3-cost cards, and two core cards. Opening hands are fully shuffled and may
   occasionally have an awkward curve.
 - 105 Basic and Classic cards, plus 108 characters, spells, and weapons earned
-  through the Shaw Studio, Golden Harvest Studio, Cinema City Studio, and
+  through the Shaw Studio, Golden Harvest Studio, Cinema City Studio,
   D & B Studio, Golden Princess Circuit, and Milkyway Image adventures.
 - Six independent eight-stage studio adventures. In each route, stages 3 and 5
   are mid-bosses and stage 8 is the final boss.
@@ -56,7 +58,7 @@ battler that can keep growing over time.
 
 ## Getting Started
 
-On macOS, double-click the included `.command` launcher.
+On macOS, double-click `start-game.command`.
 
 Alternatively, run this command from the project directory:
 
@@ -64,7 +66,8 @@ Alternatively, run this command from the project directory:
 npm start
 ```
 
-Then open <http://127.0.0.1:4173>.
+Then open <http://127.0.0.1:4173>. The game starts in Chinese the first time;
+choose **English** from the Language menu at the top of the page.
 
 The project requires Node.js 20 or later and has no third-party runtime
 dependencies.
