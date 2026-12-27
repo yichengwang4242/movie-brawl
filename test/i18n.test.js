@@ -162,3 +162,19 @@ test("动态战斗战报模板覆盖卡牌、武器、亡语和疲劳事件", ()
     );
   }
 });
+
+test("首次打开按浏览器语言选择，已保存的选择优先", () => {
+  const start = (languages, saved = null) =>
+    new I18n(cardPool, { stages: [] }, {
+      storage: { getItem: () => saved, setItem() {} },
+      navigator: { languages },
+    }).locale;
+
+  assert.equal(start(["zh-CN", "en"]), "zh-CN");
+  assert.equal(start(["zh-Hant-TW"]), "zh-CN");
+  assert.equal(start(["en-NZ", "zh-CN"]), "en");
+  assert.equal(start(["fr-FR"]), "en");
+  assert.equal(start(["en-NZ"], "zh-CN"), "zh-CN");
+  assert.equal(start(["zh-CN"], "en"), "en");
+  assert.equal(start([]), "zh-CN");
+});

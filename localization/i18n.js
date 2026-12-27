@@ -34,7 +34,9 @@
       this.listeners = new Set();
       this.storage = options.storage || this.browserStorage();
       this.locale = this.normalizeLocale(
-        options.locale || this.storage?.getItem("movie-brawl-locale"),
+        options.locale ||
+          this.storage?.getItem("movie-brawl-locale") ||
+          this.browserLocale(options.navigator),
       );
       this.describer = new dependencies.CardDescriber(this);
       this.logTranslator = new dependencies.LogTranslator(this);
@@ -46,6 +48,15 @@
       } catch {
         return null;
       }
+    }
+
+    // Without a saved choice, only Chinese browsers start in Chinese.
+    browserLocale(
+      navigator = typeof window !== "undefined" ? window.navigator : null,
+    ) {
+      const preferred = navigator?.languages?.[0] || navigator?.language;
+      if (!preferred) return null;
+      return /^zh\b/i.test(preferred) ? "zh-CN" : "en";
     }
 
     normalizeLocale(locale) {

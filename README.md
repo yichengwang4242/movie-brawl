@@ -66,8 +66,9 @@ Alternatively, run this command from the project directory:
 npm start
 ```
 
-Then open <http://127.0.0.1:4173>. The game starts in Chinese the first time;
-choose **English** from the Language menu at the top of the page.
+Then open <http://127.0.0.1:4173>. The game starts in Chinese in a
+Chinese browser and in English in any other. The Language menu at the top of the
+page switches between them at any time.
 
 The project requires Node.js 20 or later and has no third-party runtime
 dependencies.
