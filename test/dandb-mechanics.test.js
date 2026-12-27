@@ -2,7 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createAdventureStageGame, placeCard } = require("../test-support/adventure-test-helpers.js");
+const {
+  createAdventureStageGame,
+  placeCard,
+  runBeat,
+} = require("../test-support/adventure-test-helpers.js");
 const cards = require("../d-and-b-cards.js");
 const adventure = require("../d-and-b-adventure.js");
 const { createGame, performAction, _internals } = require("../server/game-engine.js");
@@ -10,35 +14,34 @@ const { createGame, performAction, _internals } = require("../server/game-engine
 test("德宝八种头目机制按双线节奏改变战局", () => {
   const pomPom = createAdventureStageGame(adventure, 0);
   pomPom.players.enemy.board = [];
-  pomPom.encounter.beforeEnemyTurn();
+  runBeat(pomPom);
   assert.equal(pomPom.players.enemy.board[0].role, "巡逻警员");
 
   const fortune = createAdventureStageGame(adventure, 1);
   const fortuneHand = fortune.players.enemy.hand.length;
-  fortune.encounter.beforeEnemyTurn();
+  runBeat(fortune);
   assert.equal(fortune.players.enemy.hand.length, fortuneHand + 1);
 
   const microfilm = createAdventureStageGame(adventure, 2);
   microfilm.players.enemy.board = [];
   microfilm.players.player.board = [];
-  microfilm.encounter.beforeEnemyTurn();
+  runBeat(microfilm);
   assert.equal(microfilm.players.enemy.board[0].role, "皇家探员");
 
   const street = createAdventureStageGame(adventure, 3);
-  street.state.turn = 2;
   street.players.player.board = [];
   street.players.enemy.board = [];
   const resident = placeCard(street, "player", { health: 3 });
   const visitor = placeCard(street, "enemy", { health: 3 });
-  street.encounter.beforeEnemyTurn();
+  runBeat(street, 2);
   assert.equal(resident.currentHealth, 2);
   assert.equal(visitor.currentHealth, 2);
 
   const autumn = createAdventureStageGame(adventure, 4);
   autumn.players.enemy.board = [];
-  autumn.encounter.beforeEnemyTurn();
+  runBeat(autumn);
   assert.equal(autumn.players.enemy.board[0].role, "唐人街邻里");
-  autumn.encounter.beforeEnemyTurn();
+  runBeat(autumn);
   assert.deepEqual(
     [autumn.players.enemy.board[0].currentAttack, autumn.players.enemy.board[0].currentHealth],
     [2, 3],
@@ -46,7 +49,7 @@ test("德宝八种头目机制按双线节奏改变战局", () => {
 
   const warriors = createAdventureStageGame(adventure, 5);
   warriors.players.enemy.board = [];
-  warriors.encounter.beforeEnemyTurn();
+  runBeat(warriors);
   assert.equal(warriors.players.enemy.board[0].role, "国际动作队员");
 
   const victory = createAdventureStageGame(adventure, 6);
@@ -54,15 +57,15 @@ test("德宝八种头目机制按双线节奏改变战局", () => {
   victory.players.enemy.board = [];
   const collector = placeCard(victory, "enemy", { attack: 2 });
   const victoryHand = victory.players.enemy.hand.length;
-  victory.encounter.beforeEnemyTurn();
+  runBeat(victory);
   assert.equal(victory.players.enemy.hand.length, victoryHand + 2);
   assert.equal(collector.currentAttack, 3);
-  victory.encounter.beforeEnemyTurn();
+  runBeat(victory);
   assert.equal(victory.players.enemy.hand.length, victoryHand + 2);
 
   const dawn = createAdventureStageGame(adventure, 7);
   dawn.players.enemy.board = [];
-  dawn.encounter.beforeEnemyTurn();
+  runBeat(dawn);
   assert.equal(dawn.players.enemy.board[0].role, "黎明守望者");
   assert.ok(dawn.players.enemy.board[0].keywords.includes("taunt"));
 });

@@ -20,9 +20,10 @@ class EasyAiStrategy extends AiStrategy {
   }
 
   chooseTarget(attacker, options = {}) {
-    return this.engine.cards.random.item(
-      this.legalTargets(attacker, options),
-    );
+    const { cards, hero } = this.targetOptions(attacker, options);
+    const targets = cards.map((card) => card.instanceId);
+    if (hero) targets.push("hero");
+    return this.engine.cards.random.item(targets);
   }
 }
 

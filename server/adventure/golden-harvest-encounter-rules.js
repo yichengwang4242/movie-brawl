@@ -37,13 +37,13 @@ class GoldenHarvestEncounterRules {
   }
 
   paperAltar() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     this.summon("纸人", 1, 1, "纸");
     this.engine.state.addLog("纸扎法坛映出新的替身。", "encounter");
   }
 
   clockTower() {
-    if (this.engine.turn % 3 !== 0) return;
+    if (this.encounter.beat % 3 !== 0) return;
     const board = [...this.engine.players.player.board];
     if (!board.length) {
       this.engine.combat.damageHero("player", 1, null, "enemy");
@@ -74,7 +74,7 @@ class GoldenHarvestEncounterRules {
   }
 
   jungleRaid() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = [...this.engine.players.player.board].sort(
       (left, right) =>
         right.currentAttack - left.currentAttack ||
@@ -89,7 +89,7 @@ class GoldenHarvestEncounterRules {
   }
 
   lionDance() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = this.engine.cards.random.item(this.engine.players.enemy.board);
     if (!target) {
       this.summon("醒狮队员", 2, 1, "狮", ["rush"]);
@@ -100,7 +100,7 @@ class GoldenHarvestEncounterRules {
   }
 
   colosseumDuel() {
-    const stance = (this.engine.turn - 1) % 3;
+    const stance = (this.encounter.beat - 1) % 3;
     if (stance === 0) {
       this.summon("罗马拳手", 2, 2, "拳", ["rush"]);
       return;

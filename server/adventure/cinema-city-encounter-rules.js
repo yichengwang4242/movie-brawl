@@ -37,7 +37,7 @@ class CinemaCityEncounterRules {
   }
 
   yinYangMisdirect() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = this.engine.cards.random.item(this.engine.players.player.board);
     if (target) {
       target.currentAttack = Math.max(0, target.currentAttack - 1);
@@ -64,7 +64,7 @@ class CinemaCityEncounterRules {
   }
 
   happyWish() {
-    const wish = (this.engine.turn - 1) % 3;
+    const wish = (this.encounter.beat - 1) % 3;
     if (wish === 0) {
       this.summon("开心同学", 1, 1, "笑");
       return;
@@ -92,7 +92,7 @@ class CinemaCityEncounterRules {
   }
 
   undercoverSignal() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const targets = [...this.engine.players.player.board].sort(
       (left, right) =>
         right.currentAttack - left.currentAttack ||
@@ -108,7 +108,7 @@ class CinemaCityEncounterRules {
   }
 
   prisonRollCall() {
-    if (this.engine.turn % 3 !== 0) return;
+    if (this.encounter.beat % 3 !== 0) return;
     const target = [...this.engine.players.player.board].sort(
       (left, right) =>
         left.currentHealth - right.currentHealth ||
@@ -126,7 +126,7 @@ class CinemaCityEncounterRules {
   }
 
   heroicBrotherhood() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.summon("义气拍档", 2, 1, "义", ["rush"]);
       return;

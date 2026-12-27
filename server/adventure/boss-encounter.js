@@ -9,6 +9,8 @@ class BossEncounter {
     this.engine = engine;
     this.stage = stage;
     this.triggered = new Set();
+    // Enemy turns between two beats of the stage rule.
+    this.pace = stage.mechanicPace || 1;
     this.rules = new EncounterRuleRegistry(this);
   }
 
@@ -19,7 +21,14 @@ class BossEncounter {
     );
   }
 
+  // Stage rules count in beats, so a slower stage keeps its cycle but moves
+  // through it less often.
+  get beat() {
+    return this.engine.turn / this.pace;
+  }
+
   beforeEnemyTurn() {
+    if (!Number.isInteger(this.beat)) return;
     this.rules.handle(this.stage.mechanic);
     this.engine.deaths.resolve();
   }

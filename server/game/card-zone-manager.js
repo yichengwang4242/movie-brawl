@@ -70,6 +70,7 @@ class CardZoneManager {
     returned.reflect = returned.printedReflect || 0;
     returned.attacksRemaining = 0;
     returned.attackRestriction = null;
+    returned.attackedThisTurn = false;
     returned.summonedTurn = null;
     returned.shield = returned.keywords.includes("shield");
     returned.stunned = false;
@@ -105,6 +106,7 @@ class CardZoneManager {
       for (const card of fallen) {
         player.charactersLostThisTurn += 1;
         this.state.addLog(`${card.role} 退场。`, "damage");
+        this.state.emit("death", { side, target: card.instanceId });
         this.moveToGraveyard(side, card, "destroyed");
         fallenCards.push({ side, card });
       }

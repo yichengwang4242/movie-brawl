@@ -26,6 +26,17 @@ class GameSerializer {
     };
   }
 
+  // Public state inside a replay step. Discard piles and the deck recipe do
+  // not appear on the board, so repeating them per step would be dead weight.
+  toStepState() {
+    const state = this.toPublicState();
+    for (const side of ["player", "enemy"]) {
+      delete state[side].zones;
+      delete state[side].deckBreakdown;
+    }
+    return state;
+  }
+
   publicPlayer(side, revealHand) {
     const player = this.engine.players[side];
     return {

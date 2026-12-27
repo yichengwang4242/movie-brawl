@@ -48,7 +48,7 @@ class GameService {
       game.resultRecorded = true;
     }
     game.updatedAt = Date.now();
-    return this.serialize(id);
+    return { ...this.serialize(id), steps: game.engine.actionSteps() };
   }
 
   serialize(id) {

@@ -18,6 +18,8 @@ class StaticFileCatalog {
     this.rootFiles = new Set([
       "index.html",
       "styles.css",
+      "battle.css",
+      "battle-motion.css",
       "app.js",
       "favicon.svg",
       "card-builders.js",

@@ -7,16 +7,26 @@ import { AdventureView } from "./adventure-view.js";
 import { OutcomeView } from "./outcome-view.js";
 import { FeedbackView } from "./feedback-view.js";
 import { PlayabilityFeedback } from "./playability-feedback.js";
+import { MotionSettings } from "./motion-settings.js";
 import { PracticeSettings } from "./practice-settings.js";
+import { AttackSelection } from "./attack-selection.js";
+import { BattleDirector } from "./battle-director.js";
+import { MatchSession } from "./match-session.js";
+import { StageMotion } from "./stage-motion.js";
+import { ViewSwitcher } from "./view-switcher.js";
+
 export class GameController {
   constructor(cardPool, i18n) {
     this.elements = queryElements();
     this.i18n = i18n;
     this.i18n.applyDocument();
     this.i18n.bindSelect(this.elements.languageSelect);
+    this.switcher = new ViewSwitcher(this.elements);
     this.api = new GameApiClient();
+    this.session = new MatchSession();
+    this.selection = new AttackSelection();
     this.practice = new PracticeSettings(this.elements.aiDifficulty, () => {
-      if (this.game && !this.currentStageId) this.startPractice();
+      if (this.game && !this.currentStageId) this.startGame(null);
     });
     this.feedback = new FeedbackView(this.elements, this.i18n);
     this.playability = new PlayabilityFeedback(this.i18n);
@@ -30,8 +40,8 @@ export class GameController {
     this.adventureView = new AdventureView(
       this.elements,
       {
-        startStage: (stageId) => this.startAdventure(stageId),
-        startPractice: () => this.startPractice(),
+        startStage: (stageId) => this.startGame(stageId),
+        startPractice: () => this.startGame(null),
       },
       this.i18n,
     );
@@ -41,6 +51,15 @@ export class GameController {
       this.createBattleCallbacks(),
       this.i18n,
     );
+    this.director = new BattleDirector({
+      motion: new StageMotion(
+        this.elements,
+        this.cardRenderer,
+        this.i18n,
+        new MotionSettings(this.elements.motionSelect),
+      ),
+      show: (frame, last) => this.showFrame(frame, last),
+    });
     this.outcomeView = new OutcomeView(
       this.elements,
       this.cardRenderer,
@@ -53,7 +72,6 @@ export class GameController {
     this.game = null;
     this.adventureState = null;
     this.currentStageId = null;
-    this.selectedAttackerId = null;
     this.busy = false;
     this.busyKey = "";
     this.bindShellEvents();
@@ -65,6 +83,11 @@ export class GameController {
     try {
       await this.loadAdventures();
       this.feedback.setConnection(true);
+      const openMatch = await this.session.restore(this.api);
+      if (openMatch) {
+        this.enterMatch(openMatch);
+        this.feedback.showToast(this.i18n.t("toast.matchResumed"));
+      }
     } catch (error) {
       this.feedback.setConnection(false);
       this.feedback.showToast(this.i18n.error(error), "error");
@@ -93,39 +116,36 @@ export class GameController {
     }
   }
 
-  startPractice() {
-    return this.startGame(null);
-  }
-
-  startAdventure(stageId) {
-    return this.startGame(stageId);
-  }
-
   restartCurrentGame() {
     return this.startGame(this.currentStageId);
   }
 
   async startGame(stageId) {
     this.setBusy(true, "busy.creating");
-    this.selectedAttackerId = null;
-    this.currentStageId = stageId;
     this.elements.gameOver.hidden = true;
     try {
-      this.game = stageId
+      const game = stageId
         ? await this.api.createAdventureGame(stageId)
         : await this.api.createGame(this.practice.difficulty);
-      this.elements.tabs.forEach((tab) => {
-        if (tab.dataset.view === "battle") tab.disabled = false;
-      });
       this.feedback.setConnection(true);
-      this.activateView("battle");
-      this.render();
+      this.enterMatch(game);
     } catch (error) {
       this.feedback.setConnection(error.code !== "REQUEST_FAILED");
       this.feedback.showToast(this.i18n.error(error), "error");
     } finally {
       this.setBusy(false);
     }
+  }
+
+  enterMatch(game) {
+    this.game = game;
+    this.currentStageId = game.adventure?.stageId || null;
+    this.selection.clear();
+    this.session.track(game);
+    this.battleView.setStageArt(this.adventureView.artFor(this.currentStageId));
+    this.switcher.enable("battle");
+    this.switcher.show("battle");
+    this.render();
   }
 
   async claimReward(stageId, cardId) {
@@ -136,7 +156,7 @@ export class GameController {
       this.collectionView.setOwnedCards(result.profile.ownedCardIds);
       this.adventureView.render(result);
       this.elements.gameOver.hidden = true;
-      this.activateView("adventure");
+      this.switcher.show("adventure");
       this.feedback.showToast(
         this.i18n.t("toast.rewardAdded", {
           card: this.i18n.card(result.card).role,
@@ -155,10 +175,15 @@ export class GameController {
       action.type === "END_TURN" ? "busy.enemy" : "busy.action";
     this.setBusy(true, busyKey);
     try {
-      this.game = await this.api.performAction(this.game.gameId, action);
-      this.selectedAttackerId = null;
+      const { steps, ...game } = await this.api.performAction(
+        this.game.gameId,
+        action,
+      );
       this.feedback.setConnection(true);
-      this.render();
+      this.session.track(game);
+      this.selection.clear();
+      await this.director.play(steps, game);
+      this.outcomeView.render(this.game);
     } catch (error) {
       this.feedback.setConnection(error.code !== "REQUEST_FAILED");
       this.feedback.showToast(this.i18n.error(error), "error");
@@ -167,57 +192,43 @@ export class GameController {
     }
   }
 
+  // A redraw replaces every card, which would cut off movement on the stage,
+  // so nothing is redrawn unless the visible state changes.
   setBusy(busy, key = "") {
+    if (this.busy === busy) return;
     this.busy = busy;
     this.busyKey = key;
     this.feedback.setBusy(busy);
-    if (this.game) this.renderBattle();
+    if (this.game && key !== "busy.action") this.renderBattle();
   }
 
-  selectedAttacker() {
-    if (this.selectedAttackerId === "hero" && this.game?.player.weapon) {
-      return {
-        instanceId: "hero",
-        role: this.game.player.weapon.role,
-        currentAttack: this.game.player.weapon.currentAttack,
-        attackRestriction: null,
-      };
+  // The last frame hands control back in the same redraw.
+  showFrame(frame, last) {
+    this.game = frame;
+    if (last) {
+      this.busy = false;
+      this.feedback.setBusy(false);
     }
-    return this.game?.player.board.find(
-      (card) => card.instanceId === this.selectedAttackerId,
-    );
+    this.renderBattle();
   }
 
   selectAttacker(card) {
     if (this.busy || this.game.activeSide !== "player" || !card.canAttack) return;
-    this.selectedAttackerId =
-      this.selectedAttackerId === card.instanceId ? null : card.instanceId;
-    if (this.selectedAttackerId) this.cardRenderer.inspect(card);
+    if (this.selection.toggle(card.instanceId)) this.cardRenderer.inspect(card);
     this.renderBattle();
   }
 
   selectHero() {
     if (this.busy || !this.game.player.heroCanAttack) return;
-    this.selectedAttackerId =
-      this.selectedAttackerId === "hero" ? null : "hero";
-    if (this.selectedAttackerId) {
+    if (this.selection.toggle("hero")) {
       this.cardRenderer.inspect(this.game.player.weapon);
     }
     this.renderBattle();
   }
 
   attackTarget(target) {
-    const attacker = this.selectedAttacker();
-    if (!attacker) return;
-    if (attacker.instanceId === "hero") {
-      this.dispatch({ type: "HERO_ATTACK", target });
-    } else {
-      this.dispatch({
-        type: "ATTACK",
-        attackerId: attacker.instanceId,
-        target,
-      });
-    }
+    const action = this.selection.action(this.game, target);
+    if (action) this.dispatch(action);
   }
 
   playCard(card) {
@@ -239,18 +250,19 @@ export class GameController {
 
   renderBattle() {
     this.battleView.render(this.game, {
-      selectedAttackerId: this.selectedAttackerId,
+      selectedAttackerId: this.selection.attackerId,
       busy: this.busy,
       busyLabel: this.busyKey ? this.i18n.t(this.busyKey) : "",
+      canSkip: this.director.canSkip,
     });
   }
 
   bindShellEvents() {
-    this.elements.tabs.forEach((tab) => {
-      tab.addEventListener("click", () => this.showView(tab));
-    });
     this.elements.endTurn.addEventListener("click", () =>
       this.dispatch({ type: "END_TURN" }),
+    );
+    this.elements.skipButton.addEventListener("click", () =>
+      this.director.skip(),
     );
     this.elements.restart.addEventListener("click", () =>
       this.restartCurrentGame(),
@@ -262,8 +274,10 @@ export class GameController {
     });
     this.elements.playerHero.addEventListener("click", () => this.selectHero());
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && this.selectedAttackerId) {
-        this.selectedAttackerId = null;
+      if (event.key !== "Escape") return;
+      this.director.skip();
+      if (this.selection.attackerId) {
+        this.selection.clear();
         this.renderBattle();
       }
     });
@@ -281,18 +295,5 @@ export class GameController {
       this.outcomeView.showPendingReward(this.adventureState.pendingReward);
     }
     this.feedback.setConnection(this.feedback.online);
-  }
-
-  showView(activeTab) {
-    this.activateView(activeTab.dataset.view);
-  }
-
-  activateView(view) {
-    this.elements.tabs.forEach((tab) =>
-      tab.classList.toggle("active", tab.dataset.view === view),
-    );
-    this.elements.views.forEach((element) =>
-      element.classList.toggle("active", element.id === `${view}-view`),
-    );
   }
 }

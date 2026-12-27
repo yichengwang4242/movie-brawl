@@ -27,7 +27,8 @@
     {
       id: "milkyway-image-03-running-out", order: 3, movie: "暗战",
       title: "七十二小时暗战", bossName: "张彼德", bossType: "mid",
-      health: 28, mechanic: "seventyTwoHours", mechanicTitle: "72 小时倒计时",
+      health: 28,
+      starSupport: 2, mechanic: "seventyTwoHours", mechanicTitle: "72 小时倒计时",
       mechanicText: "循环三个阶段：头目抽牌、我方攻击最高的角色失去 1 攻击，再对我方英雄造成 1 点伤害。",
       rewardCardIds: [ids.张彼德], deckThemes: ["deadline", "tempo"],
     },
@@ -42,8 +43,10 @@
     {
       id: "milkyway-image-05-ptu", order: 5, movie: "PTU",
       title: "尖沙咀失枪夜", bossName: "何文展", bossType: "mid",
-      health: 30, mechanic: "lostGunSearch", mechanicTitle: "失枪搜索线",
-      mechanicText: "奇数对手回合补入 1/1 PTU 警员；偶数回合使我方攻击最高的角色失去 1 攻击。",
+      health: 30,
+      mechanicPace: 2,
+      starSupport: 0, mechanic: "lostGunSearch", mechanicTitle: "失枪搜索线",
+      mechanicText: "每两个对手回合轮换搜索与盘查：先补入 1/1 PTU 警员，再使我方攻击最高的角色失去 1 攻击。",
       rewardCardIds: [ids.何文展], deckThemes: ["deadline", "search"],
     },
     {
@@ -65,8 +68,11 @@
     {
       id: "milkyway-image-08-detective", order: 8, movie: "神探",
       title: "镜室七重人格", bossName: "陈桂彬", bossType: "final",
-      health: 36, mechanic: "sevenPersonalities", mechanicTitle: "七重人格",
-      mechanicText: "循环进取、恐惧与贪念：召唤疾冲人格、恢复生命并给予护盾，再对我方生命最低的角色造成 2 点伤害。",
+      health: 30,
+      openingHand: 1,
+      mechanicPace: 4,
+      starSupport: 0, mechanic: "sevenPersonalities", mechanicTitle: "七重人格",
+      mechanicText: "每四个对手回合切换进取、恐惧与贪念：召唤疾冲人格、恢复生命并给予护盾，再对我方生命最低的角色造成 2 点伤害。",
       rewardCardIds: [ids.陈桂彬], deckThemes: ["standoff", "finale"],
     },
   ];

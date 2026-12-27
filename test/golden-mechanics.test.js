@@ -2,7 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createAdventureStageGame, placeCard } = require("../test-support/adventure-test-helpers.js");
+const {
+  createAdventureStageGame,
+  placeCard,
+  runBeat,
+} = require("../test-support/adventure-test-helpers.js");
 const cards = require("../golden-harvest-cards.js");
 const adventure = require("../golden-harvest-adventure.js");
 const { createGame, performAction, _internals } = require("../server/game-engine.js");
@@ -10,67 +14,60 @@ const { createGame, performAction, _internals } = require("../server/game-engine
 test("嘉禾八种头目机制按各自触发条件改变战局", () => {
   const factory = createAdventureStageGame(adventure, 0);
   factory.players.enemy.board = [];
-  factory.encounter.beforeEnemyTurn();
+  runBeat(factory);
   assert.equal(factory.players.enemy.board[0].role, "冰厂打手");
 
   const altar = createAdventureStageGame(adventure, 1);
-  altar.state.turn = 2;
   altar.players.enemy.board = [];
-  altar.encounter.beforeEnemyTurn();
+  runBeat(altar, 2);
   assert.equal(altar.players.enemy.board[0].role, "纸人");
 
   const tower = createAdventureStageGame(adventure, 2);
-  tower.state.turn = 3;
   tower.players.player.board = [];
   const towerTarget = placeCard(tower, "player", { health: 3 });
-  tower.encounter.beforeEnemyTurn();
+  runBeat(tower, 3);
   assert.equal(towerTarget.currentHealth, 2);
 
   const luckyStars = createAdventureStageGame(adventure, 3);
   luckyStars.players.enemy.board = [];
-  luckyStars.encounter.beforeEnemyTurn();
+  runBeat(luckyStars);
   assert.equal(luckyStars.players.enemy.board[0].role, "福星拍档");
 
   const mall = createAdventureStageGame(adventure, 4);
   mall.players.enemy.board = [];
   const officer = placeCard(mall, "enemy", { attack: 2 });
   mall.players.enemy.health = 18;
-  mall.encounter.beforeEnemyTurn();
+  runBeat(mall);
   assert.equal(officer.currentAttack, 3);
   assert.equal(mall.players.enemy.board.at(-1).role, "重案警员");
   assert.equal(mall.players.enemy.board.length, 2);
-  mall.encounter.beforeEnemyTurn();
+  runBeat(mall);
   assert.equal(mall.players.enemy.board.length, 2);
 
   const jungle = createAdventureStageGame(adventure, 5);
-  jungle.state.turn = 2;
   jungle.players.player.board = [];
   const scout = placeCard(jungle, "player", { attack: 4, health: 3 });
   placeCard(jungle, "player", { attack: 2, health: 3 });
-  jungle.encounter.beforeEnemyTurn();
+  runBeat(jungle, 2);
   assert.equal(scout.currentHealth, 2);
 
   const lion = createAdventureStageGame(adventure, 6);
-  lion.state.turn = 2;
   lion.players.enemy.board = [];
   const lionTarget = placeCard(lion, "enemy", { health: 3 });
-  lion.encounter.beforeEnemyTurn();
+  runBeat(lion, 2);
   assert.equal(lionTarget.currentHealth, 3);
   assert.equal(lionTarget.currentAttack, 4);
   assert.equal(lionTarget.maxHealth, 3);
 
   const colosseum = createAdventureStageGame(adventure, 7);
   colosseum.players.enemy.board = [];
-  colosseum.state.turn = 1;
-  colosseum.encounter.beforeEnemyTurn();
+  runBeat(colosseum);
   assert.equal(colosseum.players.enemy.board[0].role, "罗马拳手");
-  colosseum.state.turn = 2;
-  colosseum.encounter.beforeEnemyTurn();
+  runBeat(colosseum, 2);
   assert.equal(colosseum.players.enemy.board[0].currentAttack, 3);
   colosseum.players.player.board = [];
   const duelTarget = placeCard(colosseum, "player", { health: 3 });
-  colosseum.state.turn = 3;
-  colosseum.encounter.beforeEnemyTurn();
+  runBeat(colosseum, 3);
   assert.equal(duelTarget.currentHealth, 2);
 });
 

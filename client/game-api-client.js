@@ -13,6 +13,10 @@ export class GameApiClient {
     });
   }
 
+  async getGame(gameId) {
+    return this.request(`/api/games/${gameId}`);
+  }
+
   async getAdventures() {
     return this.request("/api/adventures");
   }

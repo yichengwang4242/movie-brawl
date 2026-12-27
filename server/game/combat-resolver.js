@@ -49,6 +49,11 @@ class CombatResolver {
 
     const actualDamage = Math.min(amount, Math.max(0, target.currentHealth));
     target.currentHealth -= amount;
+    this.state.emit("damage", {
+      side: this.state.sideOfCard(target),
+      target: target.instanceId,
+      amount,
+    });
     this.applyLifesteal(source, sourceSide, actualDamage);
     if (
       actualDamage > 0 &&
@@ -81,6 +86,7 @@ class CombatResolver {
     const hero = this.state.player(targetSide);
     const actualDamage = Math.min(amount, Math.max(0, hero.health));
     hero.health -= amount;
+    this.state.emit("damage", { side: targetSide, target: "hero", amount });
     this.applyLifesteal(source, sourceSide, actualDamage);
     this.state.addLog(`${sideName(targetSide)}英雄受到 ${amount} 点伤害。`, "damage");
     this.state.checkGameOver();
@@ -112,6 +118,11 @@ class CombatResolver {
     this.attackMinion(side, attacker, defendingSide, defendingPlayer, defender);
   }
 
+  spendAttack(attacker) {
+    attacker.attacksRemaining -= 1;
+    attacker.attackedThisTurn = true;
+  }
+
   attackHero(side, attacker, defendingSide, defendingPlayer) {
     if (!CombatResolver.canAttack(attacker, "hero")) {
       const message =
@@ -124,7 +135,7 @@ class CombatResolver {
       throw new GameRuleError("TAUNT_BLOCKS", "必须先处理具有嘲讽的角色。");
     }
 
-    attacker.attacksRemaining -= 1;
+    this.spendAttack(attacker);
     this.state.addLog(
       `${attacker.role} 直接攻击${sideName(defendingSide)}英雄。`,
       "attack",
@@ -140,7 +151,7 @@ class CombatResolver {
       throw new GameRuleError("TAUNT_BLOCKS", "必须先处理具有嘲讽的角色。");
     }
 
-    attacker.attacksRemaining -= 1;
+    this.spendAttack(attacker);
     const attackerDamage = attacker.currentAttack;
     const defenderDamage = defender.currentAttack;
     this.state.addLog(`${attacker.role} 与 ${defender.role} 交战。`, "attack");

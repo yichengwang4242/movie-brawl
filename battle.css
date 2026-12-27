@@ -1,0 +1,1248 @@
+/* Battle view. A turn needs both boards, both heroes, and the hand, so the view
+   takes exactly one screen: the two boards share whatever height is left, and
+   cards take their size from the space they are given. */
+
+body[data-view="battle"] .app-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 10px 16px 12px;
+}
+
+body[data-view="battle"] .topbar {
+  min-height: 52px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+
+#battle-view {
+  min-height: 0;
+}
+
+.battle-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 284px;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+}
+
+.cinema-stage {
+  position: relative;
+  display: grid;
+  grid-template:
+    "enemy-hero enemy-hero enemy-hero" auto
+    "enemy-board enemy-board turn" minmax(0, 1fr)
+    "player-board player-board turn" minmax(0, 1fr)
+    "player-hero hand hand" auto
+    / 232px minmax(0, 1fr) 138px;
+  gap: 8px 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(13, 16, 15, 0.82),
+      rgba(13, 16, 15, 0.4) 30%,
+      rgba(13, 16, 15, 0.42) 62%,
+      rgba(13, 16, 15, 0.9) 84%
+    ),
+    var(--stage-art, none) center 45% / cover no-repeat,
+    var(--surface-1);
+  box-shadow: var(--shadow);
+}
+
+.curtain-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background:
+    repeating-linear-gradient(90deg, var(--vermilion) 0 24px, #6d2d29 24px 48px);
+}
+
+.curtain-line.top {
+  top: 0;
+}
+
+.curtain-line.bottom {
+  bottom: 0;
+}
+
+/* The zones group content for assistive technology; the stage lays it out. */
+.combatant-zone {
+  display: contents;
+}
+
+/* Heroes */
+.hero-row {
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.enemy-hero-row {
+  grid-area: enemy-hero;
+  flex-direction: row-reverse;
+}
+
+.player-hero-row {
+  grid-area: player-hero;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.hero-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 232px;
+  min-height: 60px;
+  padding: 6px 50px 6px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(37, 43, 39, 0.94);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  text-align: left;
+}
+
+button.hero-panel:hover {
+  border-color: rgba(231, 178, 79, 0.48);
+}
+
+.hero-panel.targetable {
+  border-color: #f07969;
+  box-shadow:
+    0 0 0 3px rgba(240, 121, 105, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.28);
+  animation: target-pulse 1.2s ease-in-out infinite;
+}
+
+.hero-panel.ready {
+  border-color: rgba(112, 199, 163, 0.72);
+  box-shadow:
+    0 0 0 3px rgba(112, 199, 163, 0.16),
+    0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.hero-panel.selected {
+  border-color: var(--gold-soft);
+  box-shadow:
+    0 0 0 3px rgba(231, 178, 79, 0.28),
+    0 12px 28px rgba(0, 0, 0, 0.34);
+}
+
+.hero-panel.defeated {
+  filter: grayscale(1);
+  opacity: 0.56;
+}
+
+.hero-portrait {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(247, 240, 229, 0.42);
+  border-radius: 50%;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 1.22rem;
+  font-weight: 900;
+}
+
+.enemy-portrait {
+  color: #f4d7d4;
+  background: #7f302d;
+}
+
+.player-portrait {
+  color: #dff3eb;
+  background: #286c59;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-name {
+  overflow: hidden;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weapon-slot {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 104px;
+  margin-left: auto;
+  padding: 4px 7px;
+  border: 1px solid rgba(231, 178, 79, 0.34);
+  border-radius: 5px;
+  background: rgba(231, 178, 79, 0.07);
+}
+
+.weapon-slot[hidden] {
+  display: none;
+}
+
+/* The player's column is narrow, so the weapon gets a line of its own. */
+.player-hero-row .hero-panel {
+  flex-wrap: wrap;
+}
+
+.player-hero-row .weapon-slot {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: none;
+}
+
+.player-hero-row .weapon-slot[hidden] {
+  display: none;
+}
+
+.enemy-hero-row .weapon-slot {
+  max-width: 150px;
+}
+
+.weapon-slot strong {
+  overflow: hidden;
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weapon-slot small {
+  color: var(--muted);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.health-orb {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  display: grid;
+  grid-template-columns: auto auto;
+  place-items: center;
+  gap: 3px;
+  min-width: 48px;
+  height: 32px;
+  padding: 0 8px;
+  border: 2px solid rgba(247, 240, 229, 0.6);
+  border-radius: 18px;
+  color: #fff;
+  background: #a63e38;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+}
+
+.health-orb span {
+  font-size: 0.72rem;
+}
+
+/* Resources */
+.resource-cluster {
+  gap: 7px;
+  min-width: 0;
+}
+
+.enemy-resources {
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
+
+.resource-item,
+.mana-display {
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(20, 24, 22, 0.78);
+}
+
+.resource-item {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 48px;
+  padding: 4px 7px;
+}
+
+.resource-item span {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.resource-item strong {
+  font-size: 0.96rem;
+}
+
+.mana-display {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  gap: 5px;
+  min-width: 108px;
+  padding: 5px 9px;
+}
+
+.enemy-resources .mana-display {
+  flex: 0 0 auto;
+}
+
+.mana-value {
+  color: #79c7df;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.mana-row {
+  display: flex;
+  gap: 3px;
+  min-height: 8px;
+}
+
+.mana-gem {
+  flex: 0 1 8px;
+  height: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: #303a3a;
+}
+
+.mana-gem.full {
+  border-color: #78d0eb;
+  background: #49a7c3;
+  box-shadow: 0 0 7px rgba(73, 167, 195, 0.7);
+}
+
+.enemy-hand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 280px;
+  height: 60px;
+  padding-left: 18px;
+}
+
+.card-back {
+  position: relative;
+  flex: 0 0 38px;
+  height: 54px;
+  margin-left: -15px;
+  border: 1px solid rgba(231, 178, 79, 0.42);
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, rgba(231, 178, 79, 0.2) 6px 8px),
+    #293a34;
+  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.3);
+  transform: rotate(calc((var(--card-index) - 3) * 1.5deg));
+}
+
+.card-back::after {
+  content: attr(data-mark);
+  position: absolute;
+  inset: 9px 5px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(247, 240, 229, 0.26);
+  border-radius: 50%;
+  color: var(--paper);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+/* Boards */
+.board-frame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container: board / size;
+  border: 1px solid rgba(247, 240, 229, 0.14);
+  border-radius: 8px;
+  background: rgba(10, 13, 12, 0.34);
+}
+
+.enemy-board-frame {
+  grid-area: enemy-board;
+}
+
+.player-board-frame {
+  grid-area: player-board;
+}
+
+.board-frame.is-acting,
+.hand-dock.is-acting,
+.hero-panel.is-acting {
+  z-index: 5;
+}
+
+.board-label {
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  color: rgba(247, 240, 229, 0.62);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+/* A wide row of cards needs the corner the label sits in. */
+.board-frame:has(.card-board:nth-child(5)) .board-label {
+  display: none;
+}
+
+.board-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* As tall as the board allows, and narrow enough that a full board fits. */
+.game-card.card-board {
+  --card-h: min(100cqh - 26px, 220px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  flex: 0 0 auto;
+  width: min(var(--card-h) * 0.76, (100cqw - 28px) / var(--count, 1) - 14px);
+  height: var(--card-h);
+  min-height: 0;
+  padding: 5px;
+}
+
+.card-board .card-body {
+  display: block;
+  padding: 5px 1px 17px;
+}
+
+.card-board .card-movie,
+.card-board .card-text,
+.card-board .card-rarity {
+  display: none;
+}
+
+.card-board .card-star {
+  font-size: 0.62rem;
+}
+
+.card-board .card-title {
+  min-height: 0;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  line-height: 1.12;
+}
+
+.card-board .card-cost,
+.card-board .card-stat {
+  width: 27px;
+  height: 27px;
+  font-size: 0.8rem;
+}
+
+.card-board .card-mark {
+  inset: 0;
+  width: 38px;
+  height: 38px;
+  margin: auto;
+  font-size: 1.1rem;
+}
+
+.status-badges {
+  position: absolute;
+  top: 10px;
+  right: 3px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.status-badge {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(247, 240, 229, 0.4);
+  border-radius: 50%;
+  color: #181811;
+  background: var(--accent);
+  font-size: 0.6rem;
+  font-weight: 900;
+}
+
+.zone-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 130px;
+  color: rgba(247, 240, 229, 0.5);
+}
+
+.zone-empty span {
+  font-size: 1.2rem;
+}
+
+.zone-empty small {
+  font-size: 0.7rem;
+}
+
+/* Turn controls */
+.turn-control {
+  position: relative;
+  grid-area: turn;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.turn-medallion {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(231, 178, 79, 0.44);
+  border-radius: 6px;
+  background: rgba(36, 36, 30, 0.94);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+.turn-medallion span,
+.turn-medallion small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.turn-medallion strong {
+  color: var(--gold-soft);
+  font-size: 1.28rem;
+}
+
+.turn-control .primary-button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* Keeps its place while hidden, so nothing shifts under the pointer. */
+.skip-button {
+  min-height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink);
+  background: rgba(27, 32, 29, 0.94);
+  font-size: 0.76rem;
+  visibility: hidden;
+}
+
+.skip-button.available {
+  visibility: visible;
+}
+
+.skip-button:hover {
+  border-color: rgba(231, 178, 79, 0.5);
+  color: var(--gold-soft);
+}
+
+.turn-control .icon-button {
+  align-self: center;
+}
+
+.turn-control .icon-button:disabled {
+  opacity: 0.45;
+}
+
+/* Hand */
+.hand-dock {
+  position: relative;
+  grid-area: hand;
+  min-width: 0;
+  container: hand / inline-size;
+}
+
+.hand-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.hand-heading strong {
+  color: var(--gold-soft);
+  font-size: 0.74rem;
+}
+
+.hand-row {
+  --hand-card-h: clamp(146px, 23dvh, 206px);
+  --hand-card-w: calc(var(--hand-card-h) * 0.745);
+  --peek: 56px;
+  display: flex;
+  justify-content: safe center;
+  min-width: 0;
+  height: calc(var(--hand-card-h) + 26px);
+  padding: 14px 10px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.game-card.card-hand {
+  grid-template-rows: 38% minmax(0, 1fr);
+  flex: 0 0 var(--hand-card-w);
+  width: var(--hand-card-w);
+  height: var(--hand-card-h);
+  min-height: 0;
+}
+
+/* Cards sit side by side while they fit, then overlap; each keeps enough
+   showing to read its cost and name. */
+.card-hand + .card-hand {
+  margin-left: max(
+    var(--peek) - var(--hand-card-w),
+    min(
+      14px,
+      (100cqw - 24px - var(--count) * var(--hand-card-w)) / max(var(--count) - 1, 1)
+    )
+  );
+}
+
+.card-hand:hover,
+.card-hand:focus-visible {
+  z-index: 5;
+}
+
+.card-hand .card-title {
+  min-height: 0;
+}
+
+/* Clear of the rarity label, and still in view when cards overlap. */
+.card-hand .card-mark {
+  right: auto;
+  left: 13%;
+}
+
+.card-hand .card-body {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  padding-bottom: 10px;
+}
+
+/* Sidebar */
+.match-sidebar {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.log-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  padding: 14px;
+}
+
+.log-list {
+  margin: 0 -6px;
+  padding: 4px 6px 0;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(231, 178, 79, 0.4) transparent;
+}
+
+.log-list li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(247, 240, 229, 0.07);
+}
+
+.log-list li > span {
+  color: var(--dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+}
+
+.log-list p {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.log-list li[data-tone="attack"] p,
+.log-list li[data-tone="damage"] p {
+  color: #e8a49d;
+}
+
+.log-list li[data-tone="victory"] p,
+.log-list li[data-tone="heal"] p,
+.log-list li[data-tone="buff"] p {
+  color: #8ed1b7;
+}
+
+.log-list li[data-tone="system"] p {
+  color: var(--gold-soft);
+}
+
+.log-list li[data-tone="deathrattle"] p,
+.log-list li[data-tone="fusion"] p {
+  color: #c9a7eb;
+}
+
+.log-list li[data-tone="reflect"] p,
+.log-list li[data-tone="weapon"] p {
+  color: #e6ba70;
+}
+
+.log-list li[data-tone="encounter"] p {
+  color: #efcf83;
+  font-weight: 700;
+}
+
+.log-list li.is-fresh {
+  margin: 0 -6px;
+  padding-right: 6px;
+  padding-left: 6px;
+  border-radius: 4px;
+  background: rgba(231, 178, 79, 0.07);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.log-list li.is-fresh > span {
+  color: var(--gold-soft);
+}
+
+.log-toggle {
+  display: none;
+}
+
+.inspector-panel {
+  --accent: var(--gold);
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-content: start;
+  gap: 12px;
+  min-height: 190px;
+  padding: 14px;
+}
+
+.inspector-art {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 92px;
+  border: 1px solid color-mix(in srgb, var(--accent), white 20%);
+  border-radius: 6px;
+  color: #fff;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255, 255, 255, 0.08) 10px 11px),
+    color-mix(in srgb, var(--accent), #101310 55%);
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 1.65rem;
+  font-weight: 900;
+}
+
+.inspector-copy {
+  min-width: 0;
+}
+
+.inspector-copy h2 {
+  margin: 5px 0 4px;
+  font-size: 0.98rem;
+}
+
+.inspector-copy > p:first-of-type {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-copy > p:last-of-type {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  color: #d4cbbb;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.inspector-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.inspector-stats[hidden] {
+  display: none;
+}
+
+.inspector-stats span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.inspector-stats > span {
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.inspector-stats strong {
+  margin-left: 3px;
+  color: var(--ink);
+}
+
+/* Short windows: hand cards drop the lines the inspector repeats. */
+@media (max-height: 820px) {
+  .card-hand .card-movie,
+  .card-hand .card-star {
+    display: none;
+  }
+
+  .card-hand .card-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: 5px;
+  }
+}
+
+/* Narrow boards: names and badges shrink with the cards. */
+@container board (max-width: 480px) {
+  .board-label:has(~ .board-row > .card-board) {
+    display: none;
+  }
+
+  .board-row {
+    gap: 8px;
+  }
+
+  .game-card.card-board {
+    width: min(var(--card-h) * 0.76, (100cqw - 10px) / var(--count, 1) - 8px);
+    padding: 3px;
+  }
+
+  .card-board .card-star {
+    display: none;
+  }
+
+  .card-board .card-body {
+    padding-bottom: 14px;
+  }
+
+  .card-board .card-title {
+    font-size: 0.68rem;
+  }
+
+  .card-board .card-cost,
+  .card-board .card-stat {
+    width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+    border-width: 1px;
+  }
+
+  .card-board .card-cost {
+    top: -5px;
+    left: -4px;
+  }
+
+  .card-board .card-stat {
+    bottom: -5px;
+  }
+
+  .card-board .card-attack {
+    left: -4px;
+  }
+
+  .card-board .card-health {
+    right: -4px;
+  }
+
+  .card-board .card-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 0.86rem;
+  }
+
+  .status-badge {
+    width: 16px;
+    height: 16px;
+    font-size: 0.56rem;
+  }
+}
+
+@container board (max-height: 120px) {
+  .game-card.card-board {
+    --card-h: calc(100cqh - 14px);
+  }
+
+  .card-board .card-title {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Below the desktop width the inspector becomes a strip under the stage and
+   the log opens over it. */
+@media (max-width: 1180px) {
+  .battle-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .match-sidebar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+
+  .log-panel {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    z-index: 30;
+    display: none;
+    width: min(340px, 100%);
+    height: min(440px, 72%);
+  }
+
+  .log-panel.open {
+    display: grid;
+  }
+
+  .log-toggle {
+    display: block;
+    min-width: 58px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--gold-soft);
+    background: var(--surface-1);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .log-toggle[aria-expanded="true"] {
+    border-color: var(--gold);
+  }
+
+  .inspector-panel {
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: 10px;
+    height: 60px;
+    min-height: 0;
+    padding: 6px 10px;
+  }
+
+  .inspector-art {
+    width: 38px;
+    height: 46px;
+    font-size: 1.1rem;
+  }
+
+  .inspector-copy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: baseline;
+  }
+
+  .inspector-copy .panel-kicker,
+  .inspector-stats {
+    display: none;
+  }
+
+  .inspector-copy h2 {
+    margin: 0;
+    font-size: 0.84rem;
+  }
+
+  .inspector-copy > p:last-of-type {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    font-size: 0.74rem;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  body[data-view="battle"] .brand-lockup {
+    display: none;
+  }
+
+  body[data-view="battle"] .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  body[data-view="battle"] .view-tabs {
+    order: 0;
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-view="battle"] .app-shell {
+    padding: 6px 8px 8px;
+  }
+
+  body[data-view="battle"] .topbar {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-bottom: 6px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  body[data-view="battle"] .topbar-actions {
+    display: none;
+  }
+
+  .cinema-stage {
+    grid-template:
+      "enemy-hero" auto
+      "enemy-board" minmax(0, 1fr)
+      "turn" auto
+      "player-board" minmax(0, 1fr)
+      "player-hero" auto
+      "hand" auto
+      / minmax(0, 1fr);
+    gap: 6px;
+    padding: 11px 8px 6px;
+  }
+
+  .hero-row {
+    gap: 8px;
+  }
+
+  .player-hero-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-panel {
+    min-width: 96px;
+    min-height: 46px;
+    padding: 3px 60px 3px 4px;
+  }
+
+  .hero-copy {
+    display: none;
+  }
+
+  .player-hero-row .hero-panel {
+    flex-wrap: nowrap;
+  }
+
+  .enemy-hero-row .weapon-slot,
+  .player-hero-row .weapon-slot:not([hidden]) {
+    display: grid;
+    flex: 0 1 auto;
+    gap: 2px;
+    max-width: 78px;
+    margin-left: 0;
+  }
+
+  .enemy-hero-row .weapon-slot[hidden] {
+    display: none;
+  }
+
+  .hero-portrait {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .health-orb {
+    right: -4px;
+    bottom: 6px;
+  }
+
+  .resource-cluster {
+    gap: 5px;
+  }
+
+  .resource-item,
+  .mana-display {
+    min-height: 42px;
+  }
+
+  .resource-item {
+    min-width: 40px;
+    padding: 3px 4px;
+  }
+
+  .mana-display {
+    flex: 0 1 96px;
+    min-width: 76px;
+    padding: 4px 6px;
+  }
+
+  .enemy-hand,
+  .player-resources .resource-item:last-child {
+    display: none;
+  }
+
+  .turn-control {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .turn-medallion {
+    order: 1;
+    padding: 5px 9px;
+  }
+
+  .turn-control .icon-button {
+    order: 2;
+    align-self: auto;
+    width: 38px;
+    min-height: 38px;
+  }
+
+  .skip-button {
+    order: 3;
+    flex: 1;
+    min-height: 38px;
+    padding: 0 4px;
+  }
+
+  .turn-control .primary-button {
+    order: 4;
+    min-height: 40px;
+  }
+
+  .hand-row {
+    --hand-card-h: clamp(126px, 19dvh, 168px);
+    height: calc(var(--hand-card-h) + 20px);
+    padding: 11px 8px 9px;
+  }
+
+  .card-hand .card-text {
+    font-size: 0.64rem;
+    line-height: 1.28;
+  }
+
+  .log-panel {
+    height: min(420px, 60%);
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-panel {
+    flex: 0 0 auto;
+    gap: 5px;
+    min-width: 88px;
+    padding-right: 54px;
+  }
+
+  .enemy-hero-row .weapon-slot,
+  .player-hero-row .weapon-slot:not([hidden]) {
+    max-width: 62px;
+    padding: 4px 5px;
+  }
+
+  .weapon-slot small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .resource-cluster {
+    flex: 0 1 auto;
+    gap: 4px;
+  }
+
+  .mana-display {
+    min-width: 56px;
+  }
+
+  .resource-item {
+    min-width: 36px;
+  }
+
+  .turn-medallion span,
+  .turn-medallion small {
+    white-space: nowrap;
+  }
+}
+
+/* A laptop window with browser toolbars: give the boards what the hand and the
+   margins can spare. */
+@media (max-height: 680px) and (min-width: 761px) {
+  body[data-view="battle"] .app-shell {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+
+  body[data-view="battle"] .topbar {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+
+  .cinema-stage {
+    gap: 6px 12px;
+    padding: 11px 14px 9px;
+  }
+
+  .hand-row {
+    --hand-card-h: 132px;
+    height: calc(var(--hand-card-h) + 20px);
+    padding: 11px 10px 9px;
+  }
+
+  .turn-control {
+    gap: 6px;
+  }
+
+  .card-hand .card-rarity {
+    display: none;
+  }
+}
+
+/* Below these heights one screen cannot hold a readable board: scroll instead. */
+@media (max-height: 559px),
+  (max-height: 639px) and (max-width: 760px),
+  (max-height: 640px) and (min-width: 761px) and (max-width: 1180px) {
+  body[data-view="battle"] .app-shell {
+    height: auto;
+  }
+
+  .cinema-stage {
+    height: 550px;
+  }
+}

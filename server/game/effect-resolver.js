@@ -53,18 +53,25 @@ class EffectResolver {
     }
   }
 
+  // A character at 0 Health is already leaving play, even while a chain of
+  // Deathrattles is still resolving, so a buff must not bring it back.
   buff(card, attack = 0, health = 0) {
+    if (card.currentHealth <= 0) return;
     card.currentAttack = Math.max(0, card.currentAttack + attack);
     card.maxHealth = Math.max(1, card.maxHealth + health);
     card.currentHealth = Math.max(1, card.currentHealth + health);
   }
 
+  standing(side) {
+    return this.state.player(side).board.filter((card) => card.currentHealth > 0);
+  }
+
   randomFriendly(side) {
-    return this.cards.random.item(this.state.player(side).board);
+    return this.cards.random.item(this.standing(side));
   }
 
   randomEnemy(side) {
-    return this.cards.random.item(this.state.player(otherSide(side)).board);
+    return this.cards.random.item(this.standing(otherSide(side)));
   }
 
   damageEnemyHero(effect, context) {
@@ -78,8 +85,10 @@ class EffectResolver {
 
   damageRandomEnemy(effect, context) {
     const opponentSide = otherSide(context.side);
-    const opponent = this.state.player(opponentSide);
-    const target = this.cards.random.item([...opponent.board, "hero"]);
+    const target = this.cards.random.item([
+      ...this.standing(opponentSide),
+      "hero",
+    ]);
     if (target === "hero") {
       this.combat.damageHero(
         opponentSide,
@@ -111,7 +120,7 @@ class EffectResolver {
 
   damageWeakestEnemyMinion(effect, context) {
     const opponentSide = otherSide(context.side);
-    const board = this.state.player(opponentSide).board;
+    const board = this.standing(opponentSide);
     if (!board.length) {
       this.combat.damageHero(
         opponentSide,
@@ -229,7 +238,7 @@ class EffectResolver {
 
   grantRush(target) {
     target.keywords = [...new Set([...target.keywords, "rush"])];
-    if (target.summonedTurn === this.state.turn) {
+    if (target.summonedTurn === this.state.turn && !target.attackedThisTurn) {
       target.attacksRemaining = Math.max(target.attacksRemaining, 1);
       target.attackRestriction = "minions";
     }

@@ -19,17 +19,9 @@ const {
   GameRuleError,
   _internals,
 } = require("../server/game-engine.js");
+const { importClientModule } = require("../test-support/client-modules.js");
 
 const root = path.resolve(__dirname, "..");
-
-// Client modules are ES modules inside a CommonJS package; a data URL lets
-// Node 20 load them without module-syntax detection.
-async function importClientModule(relativePath) {
-  const source = readFileSync(path.join(root, relativePath), "utf8");
-  return import(
-    `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
-  );
-}
 
 function battleState({ version, playerHealth = 30, enemyHealth = 30, board = [], logs = [] }) {
   return {
@@ -51,8 +43,8 @@ test("战斗反馈只在状态版本变化时比较血量、登场和新战报",
   feedback.observe(battleState({
     version: 1,
     board: [
-      { side: "player", instanceId: "a", currentHealth: 3, shield: false },
-      { side: "enemy", instanceId: "b", currentHealth: 4, shield: true },
+      { side: "player", instanceId: "a", currentAttack: 2, currentHealth: 3, shield: false },
+      { side: "enemy", instanceId: "b", currentAttack: 2, currentHealth: 4, shield: true },
     ],
     logs: [1, 2],
   }));
@@ -65,9 +57,9 @@ test("战斗反馈只在状态版本变化时比较血量、登场和新战报",
     playerHealth: 27,
     enemyHealth: 32,
     board: [
-      { side: "player", instanceId: "a", currentHealth: 1, shield: false },
-      { side: "enemy", instanceId: "b", currentHealth: 4, shield: false },
-      { side: "enemy", instanceId: "c", currentHealth: 2, shield: false },
+      { side: "player", instanceId: "a", currentAttack: 3, currentHealth: 1, shield: false },
+      { side: "enemy", instanceId: "b", currentAttack: 2, currentHealth: 4, shield: false },
+      { side: "enemy", instanceId: "c", currentAttack: 1, currentHealth: 2, shield: false },
     ],
     logs: [1, 2, 3, 4],
   }));
@@ -75,11 +67,13 @@ test("战斗反馈只在状态版本变化时比较血量、登场和新战报",
   assert.deepEqual(feedback.effects.cards.get("a"), {
     entering: false,
     delta: -2,
+    attackDelta: 1,
     shieldBroken: false,
   });
   assert.deepEqual(feedback.effects.cards.get("b"), {
     entering: false,
     delta: 0,
+    attackDelta: 0,
     shieldBroken: true,
   });
   assert.equal(feedback.effects.cards.get("c").entering, true);

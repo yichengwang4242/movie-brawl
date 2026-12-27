@@ -1,0 +1,298 @@
+/* Battle motion: played step by step by client/battle-director.js. */
+
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.fx-banner strong {
+  width: 100%;
+  padding: 14px 20px;
+  color: var(--gold-soft);
+  background: linear-gradient(90deg, transparent, rgba(10, 12, 11, 0.94) 25% 75%, transparent);
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: 0.16em;
+  text-align: center;
+  animation: fx-banner 1100ms ease-out both;
+}
+
+.fx-banner[data-tone="enemy"] strong {
+  color: #f0a59c;
+}
+
+.fx-reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.game-card.card-reveal {
+  grid-template-rows: 40% minmax(0, 1fr);
+  width: 186px;
+  height: 250px;
+  min-height: 0;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent), transparent 50%),
+    0 24px 60px rgba(0, 0, 0, 0.7);
+  animation: fx-reveal 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.card-reveal .card-title {
+  min-height: 0;
+  font-size: 1.05rem;
+}
+
+.card-reveal .card-text {
+  font-size: 0.78rem;
+}
+
+/* A last look at a card that has left the board or been spent. */
+.game-card.fx-ghost {
+  position: absolute;
+  z-index: 1;
+  flex: none;
+  margin: 0;
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+
+.game-card.fx-ghost-death {
+  animation: fx-death 700ms ease-in both;
+}
+
+.game-card.fx-ghost-leave {
+  animation: fx-leave 420ms ease-in both;
+}
+
+.game-card.fx-ghost-cast {
+  animation: fx-cast 480ms ease-out both;
+}
+
+.fx-float {
+  position: absolute;
+  top: 26%;
+  right: 0;
+  left: 0;
+  z-index: 6;
+  width: max-content;
+  margin: 0 auto;
+  padding: 2px 10px;
+  border: 2px solid rgba(247, 240, 229, 0.75);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: fx-float 1100ms ease-out both;
+  animation-delay: var(--fx-offset, 0ms);
+}
+
+.fx-float-damage {
+  background: var(--vermilion);
+}
+
+.fx-float-heal {
+  background: var(--jade);
+}
+
+/* The stage clips overflow, so hero numbers rise inside the panel. */
+.hero-panel .fx-float {
+  top: 10px;
+  right: 54px;
+  left: auto;
+}
+
+.game-card.fx-hit {
+  animation: fx-hit 460ms ease-out both;
+  animation-delay: var(--fx-offset, 0ms);
+}
+
+.game-card.fx-heal {
+  animation: fx-heal 700ms ease-out both;
+  animation-delay: var(--fx-offset, 0ms);
+}
+
+.game-card.fx-enter {
+  animation: fx-enter 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: var(--fx-offset, 0ms);
+}
+
+.card-attack.fx-stat-up,
+.card-attack.fx-stat-down {
+  animation: fx-stat 620ms ease-out both;
+  animation-delay: var(--fx-offset, 0ms);
+}
+
+.card-attack.fx-stat-up {
+  --stat-glow: rgba(243, 206, 120, 0.9);
+}
+
+.card-attack.fx-stat-down {
+  --stat-glow: rgba(122, 150, 200, 0.9);
+}
+
+.hero-panel.fx-hit {
+  animation: fx-hit 460ms ease-out both;
+}
+
+.hero-panel.fx-heal {
+  animation: fx-heal 700ms ease-out both;
+}
+
+@keyframes fx-banner {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.7);
+  }
+  18%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes fx-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.6);
+  }
+}
+
+@keyframes fx-death {
+  0% {
+    filter: brightness(1.8) saturate(0.6);
+  }
+  35% {
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    filter: grayscale(1);
+    opacity: 0;
+    transform: translateY(18px) scale(0.86) rotate(-4deg);
+  }
+}
+
+@keyframes fx-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes fx-cast {
+  30% {
+    filter: brightness(1.4);
+    opacity: 1;
+  }
+  100% {
+    filter: brightness(1.8);
+    opacity: 0;
+    transform: translateY(-46px) scale(1.12);
+  }
+}
+
+@keyframes fx-stat {
+  30% {
+    transform: scale(1.5);
+    box-shadow: 0 0 0 5px var(--stat-glow);
+  }
+}
+
+@keyframes fx-float {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  24% {
+    transform: translateY(-2px) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.95);
+  }
+}
+
+@keyframes fx-hit {
+  0% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 rgba(200, 78, 66, 0);
+  }
+  15% {
+    transform: translateX(-5px);
+    filter: brightness(1.55) saturate(0.7);
+    box-shadow: 0 0 0 3px rgba(200, 78, 66, 0.85);
+  }
+  35% {
+    transform: translateX(4px);
+  }
+  55% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 rgba(200, 78, 66, 0);
+  }
+}
+
+@keyframes fx-heal {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 146, 117, 0);
+  }
+  30% {
+    box-shadow: 0 0 0 3px rgba(66, 186, 145, 0.8);
+  }
+}
+
+@keyframes fx-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Without motion, banners simply appear and departed cards simply go. */
+:root[data-motion="reduced"] .fx-banner strong {
+  animation: none;
+}
+
+:root[data-motion="reduced"] .fx-ghost {
+  display: none;
+}

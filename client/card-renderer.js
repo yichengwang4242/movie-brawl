@@ -8,7 +8,7 @@ export class CardRenderer {
     const card = this.i18n.card(sourceCard);
     const node =
       this.elements.cardTemplate.content.firstElementChild.cloneNode(true);
-    node.classList.add(`palette-${card.palette || "gold"}`);
+    node.classList.add(`card-${context}`, `palette-${card.palette || "gold"}`);
     node.classList.toggle("spell-card", card.type === "spell");
     node.classList.toggle("weapon-card", card.type === "weapon");
     node.dataset.instanceId = card.instanceId || card.id;

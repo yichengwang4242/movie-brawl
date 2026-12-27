@@ -37,7 +37,7 @@ class ShawEncounterRules {
   }
 
   guillotineMark() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = [...this.engine.players.player.board].sort(
       (left, right) => left.currentHealth - right.currentHealth,
     )[0];
@@ -50,7 +50,7 @@ class ShawEncounterRules {
   }
 
   goldenSwallow() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = this.engine.cards.random.item(this.engine.players.enemy.board);
     if (target) {
       target.shield = true;
@@ -61,7 +61,7 @@ class ShawEncounterRules {
   }
 
   venomFormation() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = this.engine.cards.random.item(this.engine.players.enemy.board);
     if (!target) {
       this.summon("毒门伏兵", 1, 2, "毒", ["reflect"]);
@@ -98,7 +98,7 @@ class ShawEncounterRules {
   }
 
   goldenArm() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = this.engine.cards.random.item(this.engine.players.enemy.board);
     if (!target) return;
     target.currentAttack += 1;
@@ -118,7 +118,7 @@ class ShawEncounterRules {
   }
 
   thirtySixChambers() {
-    const chamber = (this.engine.turn - 1) % 3;
+    const chamber = (this.encounter.beat - 1) % 3;
     if (chamber === 0) {
       this.summon("木人桩", 1, 3, "木", ["taunt"]);
       return;
