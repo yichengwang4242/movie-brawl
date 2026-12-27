@@ -9,6 +9,7 @@ const MIME_TYPES = new Map([
   [".js", "text/javascript; charset=utf-8"],
   [".svg", "image/svg+xml"],
   [".png", "image/png"],
+  [".webp", "image/webp"],
   [".jpg", "image/jpeg"],
 ]);
 
@@ -37,9 +38,10 @@ class StaticFileCatalog {
 
   resolve(pathname) {
     const relative = pathname === "/" ? "index.html" : pathname.slice(1);
-    const allowedDirectory = /^(client|localization)\/[a-z0-9-]+\.js$/.test(
-      relative,
-    );
+    const allowedDirectory =
+      /^((client|localization)\/[a-z0-9-]+\.js|assets\/cards\/[a-z0-9-]+\.webp)$/.test(
+        relative,
+      );
     if (!this.rootFiles.has(relative) && !allowedDirectory) return null;
     const extension = path.extname(relative);
     const contentType = MIME_TYPES.get(extension);

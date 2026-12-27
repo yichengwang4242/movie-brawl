@@ -557,6 +557,35 @@ p {
     #51342a;
 }
 
+/* A drawn card shows its ink painting, signed with the card's one-character
+   mark as a red seal. */
+.illustrated .card-art {
+  background: var(--card-picture) 50% 35% / cover;
+}
+
+.illustrated .spotlight {
+  display: none;
+}
+
+.game-card.illustrated .card-mark {
+  inset: auto auto 11px 7px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  border-radius: 3px;
+  color: #f8ecd4;
+  background: #a8281b;
+  font-size: 0.8rem;
+}
+
+.illustrated .card-rarity {
+  padding: 1px 3px;
+  border-radius: 2px;
+  color: #33281b;
+  background: rgba(243, 233, 210, 0.86);
+}
+
 .film-perforation {
   position: absolute;
   right: 0;

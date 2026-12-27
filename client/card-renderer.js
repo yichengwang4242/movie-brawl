@@ -11,6 +11,13 @@ export class CardRenderer {
     node.classList.add(`card-${context}`, `palette-${card.palette || "gold"}`);
     node.classList.toggle("spell-card", card.type === "spell");
     node.classList.toggle("weapon-card", card.type === "weapon");
+    if (card.art) {
+      node.classList.add("illustrated");
+      node.style.setProperty(
+        "--card-picture",
+        `url("./assets/cards/${card.art}.webp")`,
+      );
+    }
     node.dataset.instanceId = card.instanceId || card.id;
     node.tabIndex = 0;
     node.setAttribute(

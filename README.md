@@ -131,6 +131,8 @@ profile.
 ├── milkyway-image-adventure.js # Sixth eight-stage adventure
 ├── starter-cards.js          # Beginner common cards
 ├── assets/                   # Original game visual assets
+│   └── cards/                # Card pictures (WebP), named by a card's `art`;
+│                             # source/ holds the SVG originals
 ├── localization/             # UI, card, film, adventure, and log translations
 ├── server.js                 # HTTP server and static asset entrypoint
 ├── client/

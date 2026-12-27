@@ -890,6 +890,14 @@ button.hero-panel:hover {
     right: -4px;
   }
 
+  .game-card.card-board.illustrated .card-mark {
+    bottom: 9px;
+    left: 4px;
+    width: 15px;
+    height: 15px;
+    font-size: 0.62rem;
+  }
+
   .card-board .card-mark {
     width: 28px;
     height: 28px;

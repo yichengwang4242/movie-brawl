@@ -112,6 +112,7 @@ class GameSerializer {
       reflect: card.reflect,
       motif: card.motif,
       palette: card.palette,
+      art: card.art,
       text: card.text,
       keywords: [...card.keywords],
       requirements: card.requirements ? { ...card.requirements } : null,
