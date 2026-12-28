@@ -68,7 +68,7 @@
         bossName: "Golden Swallow",
         mechanicTitle: "Vanishing Swallow",
         mechanicText:
-          "At the start of every even turn, an enemy character gains Shield. If none are present, summon Swallow Shadow.",
+          "Every fourth boss turn, an enemy character gains Shield. If none are present, summon Swallow Shadow.",
       },
       "shaw-04-venoms": {
         title: "Venom House Labyrinth",
@@ -103,7 +103,7 @@
         bossName: "San Te",
         mechanicTitle: "Chamber-by-Chamber Training",
         mechanicText:
-          "Cycle through Wooden Dummy, Strength, and Weapons training to summon defenders, increase Health, and draw cards.",
+          "Every fourth boss turn, move to the next chamber: Wooden Dummy summons a defender, Strength increases Health, and Weapons draws a card.",
       },
       "golden-harvest-01-factory": {
         title: "The Ice Factory",
@@ -159,7 +159,7 @@
         bossName: "Tang Lung",
         mechanicTitle: "Three Jeet Kune Do Forms",
         mechanicText:
-          "Cycle through Probe, Intercept, and Assault to summon a Rush fighter, increase Attack, then deal 1 damage to all your characters.",
+          "Every fourth boss turn, move through Probe, Intercept, and Assault: summon a Rush fighter, increase Attack, then deal 1 damage to all your characters.",
       },
       "cinema-city-01-clues": {
         title: "The Mastermind's Game",
@@ -180,7 +180,7 @@
         bossName: "King Kong",
         mechanicTitle: "Perfect Partners",
         mechanicText:
-          "With fewer than two enemy characters, summon a 2/1 Hi-Tech Partner. Otherwise, an enemy character gains +1/+1.",
+          "Every second boss turn, summon a 2/1 Hi-Tech Partner if there are fewer than two enemy characters. Otherwise, an enemy character gains +1/+1.",
       },
       "cinema-city-04-happy-ghost": {
         title: "A Night of Schoolyard Wishes",
@@ -194,7 +194,7 @@
         bossName: "Tsao Wan",
         mechanicTitle: "Three-Way Convergence",
         mechanicText:
-          "While the enemy controls fewer than three characters, summon a 1/1 Opera Companion. At three, all enemies gain +1 Attack.",
+          "Every third boss turn, summon a 1/1 Opera Companion if the enemy controls fewer than three characters. At three, all enemies gain +1 Attack.",
       },
       "cinema-city-06-city-on-fire": {
         title: "The Rooftop Undercover Game",
@@ -215,7 +215,7 @@
         bossName: "Sung Tse-ho",
         mechanicTitle: "A Better Brotherhood",
         mechanicText:
-          "Cycle through summoning a Brotherhood Partner, drawing with temporary Film Power, and granting all enemies +1 Attack.",
+          "Every fourth boss turn, take the next step: summon a Brotherhood Partner, draw with temporary Film Power, then grant all enemies +1 Attack.",
       },
       "d-and-b-01-pom-pom": {
         title: "The Bungled Patrol",
@@ -236,7 +236,7 @@
         bossName: "Inspector Ng",
         mechanicTitle: "Evidence Scramble",
         mechanicText:
-          "When the enemy board is not ahead, summon a 2/1 Royal Inspector. When it is ahead, Stun a random friendly character.",
+          "Every second boss turn, summon a 2/1 Royal Inspector if the enemy board is not ahead. If it is ahead, Stun a random friendly character.",
       },
       "d-and-b-04-lunatics": {
         title: "Street Outreach",
@@ -250,14 +250,14 @@
         bossName: "Samuel Pang",
         mechanicTitle: "Far-from-Home Support",
         mechanicText:
-          "With an empty enemy board, summon a Chinatown Neighbor. A lone enemy gains +1/+1; a wider board restores 1 boss Health.",
+          "Every second boss turn, an empty enemy board summons a Chinatown Neighbor, a lone enemy gains +1/+1, and a wider board restores 1 boss Health.",
       },
       "d-and-b-06-warriors": {
         title: "The Frontier Escort",
         bossName: "Ming-ming",
         mechanicTitle: "International Action Unit",
         mechanicText:
-          "Cycle through summoning a Rush operative, granting Shield, then dealing 1 damage to all your characters.",
+          "Every second boss turn, take the next step: summon a Rush operative, grant Shield, then deal 1 damage to all your characters.",
       },
       "d-and-b-07-last-victory": {
         title: "One Last Game in Mong Kok",
@@ -271,7 +271,7 @@
         bossName: "Yip Kim-fai",
         mechanicTitle: "Three Wartime Acts",
         mechanicText:
-          "Cycle through resistance, air raid, and rations: summon a Taunt defender, damage both boards, then draw and restore Health.",
+          "Every fourth boss turn, move through resistance, air raid, and rations: summon a Taunt defender, damage both boards, then draw and restore Health.",
       },
       "golden-princess-01-ghost": {
         title: "Premiere Night at Lan Ro Temple",
@@ -292,7 +292,7 @@
         bossName: "Ah Jong",
         mechanicTitle: "The Killer's Contract",
         mechanicText:
-          "Alternate between marking your highest-Attack character with Stun and dealing 1 damage to all your characters.",
+          "Every second boss turn, alternate between marking your highest-Attack character with Stun and dealing 1 damage to all your characters.",
       },
       "golden-princess-04-along": {
         title: "The Final Lap",
@@ -327,7 +327,7 @@
         bossName: "Inspector Tequila Yuen",
         mechanicTitle: "Midnight Double Feature",
         mechanicText:
-          "Cycle through a Premiere that summons and draws, an Intermission that heals and grants Shield, and a Midnight Show that damages your board.",
+          "Every fourth boss turn, change the programme: a Premiere summons and draws, an Intermission heals and grants Shield, and a Midnight Show damages your board.",
       },
       "milkyway-image-01-prefix": {
         title: "Two Roads through the Underworld",
@@ -362,7 +362,7 @@
         bossName: "Sergeant Ho",
         mechanicTitle: "Lost-Gun Search Line",
         mechanicText:
-          "On odd boss turns, add a 1/1 PTU Officer. On even turns, your highest-Attack character loses 1 Attack.",
+          "Every second boss turn, alternate between adding a 1/1 PTU Officer and making your highest-Attack character lose 1 Attack.",
       },
       "milkyway-image-06-election": {
         title: "The Dragon Head Election",
@@ -383,7 +383,7 @@
         bossName: "Bun",
         mechanicTitle: "Seven Personalities",
         mechanicText:
-          "Cycle through Aggression, Fear, and Greed: summon a Rush persona, heal and grant Shield, then damage your lowest-Health character.",
+          "Every fourth boss turn, move through Aggression, Fear, and Greed: summon a Rush persona, heal and grant Shield, then damage your lowest-Health character.",
       },
     },
   };

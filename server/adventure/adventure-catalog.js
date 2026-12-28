@@ -11,6 +11,8 @@ const {
   validateCardIdContract,
 } = require("../content/card-id-contract.js");
 
+const STARTER_IDS = new Set(cardPool.starterCards.map((card) => card.id));
+
 class AdventureCatalog {
   constructor() {
     this.adventures = studioRegistry.adventures;
@@ -87,12 +89,26 @@ class AdventureCatalog {
     const supportPool = random.shuffle(support);
     const deck = [
       ...this.takeCycling(thematicPool, thematicSlots),
-      ...this.takeCycling(
+      ...this.supportCards(
         supportPool.length ? supportPool : thematicPool,
         15 - thematicSlots,
+        stage.starSupport,
       ),
     ];
     return random.shuffle(deck);
+  }
+
+  // Star cards outclass the beginner deck the player brings, so bosses with a
+  // sharper AI name how many of them they get. Starter cards fill the rest.
+  supportCards(pool, amount, starLimit = null) {
+    if (starLimit === null) return this.takeCycling(pool, amount);
+    const starters = pool.filter((card) => STARTER_IDS.has(card.id));
+    const stars = pool.filter((card) => !STARTER_IDS.has(card.id));
+    const starSlots = Math.min(starLimit, amount);
+    return [
+      ...this.takeCycling(stars, starSlots),
+      ...this.takeCycling(starters, amount - starSlots),
+    ];
   }
 
   takeCycling(cards, amount) {

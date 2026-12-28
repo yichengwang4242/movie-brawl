@@ -78,6 +78,7 @@ class CardFactory {
       reflect: base.reflect || 0,
       attacksRemaining: 0,
       attackRestriction: null,
+      attackedThisTurn: false,
       summonedTurn: null,
       shield: printedKeywords.includes("shield"),
       stunned: false,

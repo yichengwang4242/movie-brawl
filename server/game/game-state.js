@@ -17,6 +17,7 @@ class GameState {
     this.logs = [];
     this.players = {};
     this.zones = new CardZoneManager(this);
+    this.recorder = null;
   }
 
   initialize(cardFactory, options = {}) {
@@ -31,7 +32,12 @@ class GameState {
       options.enemyHealth || RULES.maxHealth,
     );
     this.drawCards("player", RULES.openingHand.player, cardFactory, { silent: true });
-    this.drawCards("enemy", RULES.openingHand.enemy, cardFactory, { silent: true });
+    this.drawCards(
+      "enemy",
+      options.enemyOpeningHand ?? RULES.openingHand.enemy,
+      cardFactory,
+      { silent: true },
+    );
     this.beginTurn("player", cardFactory, { draw: false });
     this.addLog("首幕开拍，影迷获得先手。", "system");
   }
@@ -80,6 +86,10 @@ class GameState {
     this.logs = this.logs.slice(-30);
   }
 
+  emit(type, detail) {
+    this.recorder?.emit(type, detail);
+  }
+
   drawCards(side, amount, cardFactory, options = {}) {
     const player = this.player(side);
     for (let count = 0; count < amount; count += 1) {
@@ -87,6 +97,7 @@ class GameState {
         const fatigue = player.fatigue;
         player.health -= fatigue;
         player.fatigue += 1;
+        this.emit("damage", { side, target: "hero", amount: fatigue });
         if (!options.silent) {
           this.addLog(
             `${sideName(side)}牌库见底，受到 ${fatigue} 点疲劳伤害。`,
@@ -125,6 +136,7 @@ class GameState {
 
     for (const card of player.board) {
       card.attackRestriction = null;
+      card.attackedThisTurn = false;
       if (card.skipNextReady) {
         card.attacksRemaining = 0;
         card.stunned = true;

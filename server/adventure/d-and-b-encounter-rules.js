@@ -32,7 +32,7 @@ class DandBEncounterRules {
 
   pomPomShift() {
     const board = this.engine.players.enemy.board;
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       if (board.length < 2) this.summon("巡逻警员", 1, 1, "巡");
       return;
     }
@@ -46,7 +46,7 @@ class DandBEncounterRules {
   }
 
   lotteryCycle() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.engine.state.drawCards("enemy", 1, this.engine.cards);
       this.engine.state.addLog("横财入袋：头目抽 1 张牌。", "encounter");
@@ -82,7 +82,7 @@ class DandBEncounterRules {
   }
 
   streetReality() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     for (const side of ["player", "enemy"]) {
       const target = [...this.engine.players[side].board].sort(
         (left, right) => left.currentHealth - right.currentHealth,
@@ -113,7 +113,7 @@ class DandBEncounterRules {
   }
 
   internationalUnit() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.summon("国际动作队员", 2, 1, "动", ["rush"]);
       return;
@@ -142,7 +142,7 @@ class DandBEncounterRules {
   }
 
   wartimeDawn() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.summon("黎明守望者", 2, 2, "黎", ["taunt"]);
       return;

@@ -28,8 +28,10 @@
     {
       id: "golden-princess-03-contract", order: 3, movie: "喋血双雄",
       title: "最后一张杀手合约", bossName: "小庄", bossType: "mid",
-      health: 28, mechanic: "killerContract", mechanicTitle: "杀手合约",
-      mechanicText: "循环锁定与清场：先使我方攻击最高的角色眩晕，再对我方全体角色造成 1 点伤害。",
+      health: 28,
+      mechanicPace: 2,
+      starSupport: 0, mechanic: "killerContract", mechanicTitle: "杀手合约",
+      mechanicText: "每两个对手回合轮换锁定与清场：先使我方攻击最高的角色眩晕，再对我方全体角色造成 1 点伤害。",
       rewardCardIds: [ids.小庄], deckThemes: ["premiere", "control"],
     },
     {
@@ -43,7 +45,8 @@
     {
       id: "golden-princess-05-sunset", order: 5, movie: "英雄本色III夕阳之歌",
       title: "西贡夕阳逃生线", bossName: "周英杰", bossType: "mid",
-      health: 30, mechanic: "sunsetConvoy", mechanicTitle: "夕阳车队",
+      health: 30,
+      starSupport: 1, mechanic: "sunsetConvoy", mechanicTitle: "夕阳车队",
       mechanicText: "头目生命首次降至 18 或以下时，装备 3/2 越境手枪，并召唤一个 2/2 逃生同伴。",
       rewardCardIds: [ids.周英杰], deckThemes: ["double-feature", "tempo"],
     },
@@ -66,8 +69,11 @@
     {
       id: "golden-princess-08-hard-boiled", order: 8, movie: "辣手神探",
       title: "医院子夜连映", bossName: "袁浩云", bossType: "final",
-      health: 36, mechanic: "midnightDoubleBill", mechanicTitle: "子夜连映",
-      mechanicText: "循环首映、中场与子夜场：召唤疾冲警员并抽牌、恢复生命并给予护盾，再伤害我方全体角色。",
+      health: 30,
+      openingHand: 1,
+      mechanicPace: 4,
+      starSupport: 0, mechanic: "midnightDoubleBill", mechanicTitle: "子夜连映",
+      mechanicText: "每四个对手回合换一场首映、中场与子夜场：召唤疾冲警员并抽牌、恢复生命并给予护盾，再伤害我方全体角色。",
       rewardCardIds: [ids.袁浩云], deckThemes: ["double-feature", "finale"],
     },
   ];

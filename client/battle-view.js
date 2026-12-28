@@ -1,4 +1,5 @@
 import { CombatFeedback } from "./combat-feedback.js";
+import { MatchInspector } from "./match-inspector.js";
 
 export class BattleView {
   constructor(elements, cardRenderer, callbacks, i18n) {
@@ -7,6 +8,21 @@ export class BattleView {
     this.callbacks = callbacks;
     this.i18n = i18n;
     this.feedback = new CombatFeedback();
+    this.inspector = new MatchInspector(elements, i18n);
+    elements.logToggle.addEventListener("click", () => this.toggleLog());
+  }
+
+  setStageArt(art) {
+    this.elements.battleStage.style.setProperty(
+      "--stage-art",
+      art ? `url("./assets/${art}.png")` : "none",
+    );
+  }
+
+  // Narrow screens keep the battle log in a drawer over the stage.
+  toggleLog(open = !this.elements.logPanel.classList.contains("open")) {
+    this.elements.logPanel.classList.toggle("open", open);
+    this.elements.logToggle.setAttribute("aria-expanded", String(open));
   }
 
   render(game, uiState) {
@@ -69,6 +85,8 @@ export class BattleView {
       game.phase !== "playing" ||
       game.activeSide !== "player";
     elements.restart.disabled = uiState.busy;
+    elements.skipButton.classList.toggle("available", uiState.canSkip);
+    elements.skipButton.disabled = !uiState.canSkip;
 
     this.renderMana(elements.playerMana, game.player);
     this.renderMana(elements.enemyMana, game.enemy);
@@ -81,7 +99,7 @@ export class BattleView {
     this.renderLogs(game.logs);
     this.feedback.decorateHero(elements.playerHero, "player");
     this.feedback.decorateHero(elements.enemyHero, "enemy");
-    if (game.encounter && !attacker) this.renderEncounter(game.encounter);
+    this.inspector.render(game, attacker);
   }
 
   turnLabel(game) {
@@ -94,7 +112,8 @@ export class BattleView {
   actionStatus(game, attacker, uiState) {
     if (uiState.busy) return uiState.busyLabel;
     if (attacker) {
-      return this.i18n.t("battle.waitingTarget", {
+      const stranded = this.hasNoTarget(attacker, game);
+      return this.i18n.t(stranded ? "battle.rushNoTarget" : "battle.waitingTarget", {
         name: this.i18n.entity(attacker.role),
       });
     }
@@ -102,6 +121,11 @@ export class BattleView {
     return game.activeSide === "player"
       ? this.i18n.t("battle.waiting")
       : this.i18n.t("battle.enemyActing");
+  }
+
+  // A rush card may only attack cards, so an empty enemy board leaves it idle.
+  hasNoTarget(card, game) {
+    return card.attackRestriction === "minions" && !game.enemy.board.length;
   }
 
   renderMana(container, player) {
@@ -150,6 +174,7 @@ export class BattleView {
   renderPlayerHand(game, uiState) {
     const container = this.elements.playerHand;
     container.innerHTML = "";
+    container.style.setProperty("--count", game.player.hand.length);
     if (!game.player.hand.length) {
       container.appendChild(this.emptyState(this.i18n.t("battle.handEmpty")));
       return;
@@ -157,8 +182,8 @@ export class BattleView {
 
     game.player.hand.forEach((card) => {
       const node = this.cards.render(card, "hand");
-      node.classList.toggle("playable", card.playable && !uiState.busy);
-      node.classList.toggle("disabled", !card.playable || uiState.busy);
+      node.classList.toggle("playable", card.playable);
+      node.classList.toggle("disabled", !card.playable);
       node.addEventListener("click", () => this.callbacks.playCard(card));
       this.cards.attachInspector(node, card);
       container.appendChild(node);
@@ -179,6 +204,7 @@ export class BattleView {
       card.keywords.includes("taunt"),
     );
     container.innerHTML = "";
+    container.style.setProperty("--count", board.length);
 
     if (!board.length) {
       const label =
@@ -197,11 +223,11 @@ export class BattleView {
       );
       node.classList.toggle(
         "ready",
-        side === "player" && card.canAttack && !uiState.busy,
+        side === "player" && card.canAttack && !this.hasNoTarget(card, game),
       );
       node.classList.toggle(
         "exhausted",
-        side === "player" && !card.canAttack,
+        side === "player" && game.activeSide === "player" && !card.canAttack,
       );
 
       if (side === "player") {
@@ -236,27 +262,6 @@ export class BattleView {
       item.append(sequence, copy);
       this.elements.logList.appendChild(item);
     });
-  }
-
-  renderEncounter(encounter) {
-    const translated = this.i18n.stage(encounter);
-    const elements = this.elements;
-    elements.inspector.className =
-      "sidebar-panel inspector-panel palette-crimson";
-    elements.inspectorMotif.textContent =
-      this.i18n.locale === "en"
-        ? translated.bossName.slice(0, 1).toUpperCase()
-        : encounter.bossName.slice(0, 1);
-    elements.inspectorStar.textContent = this.i18n.t("battle.encounter", {
-      movie: this.i18n.movie(encounter.movie),
-    });
-    elements.inspectorTitle.textContent = translated.mechanicTitle;
-    elements.inspectorMovie.textContent = this.i18n.t("battle.stageBoss", {
-      order: encounter.order,
-      boss: translated.bossName,
-    });
-    elements.inspectorText.textContent = translated.mechanicText;
-    elements.inspectorStats.hidden = true;
   }
 
   emptyState(label) {

@@ -149,6 +149,15 @@ export class AdventureView {
     );
   }
 
+  // Backdrop for a match: the stage's own studio, or for practice the studio
+  // that is open on this screen.
+  artFor(stageId) {
+    const adventure = this.payload?.adventures.find((candidate) =>
+      candidate.stages.some((stage) => stage.id === stageId),
+    );
+    return (adventure || this.selectedAdventure())?.art || null;
+  }
+
   renderBrief() {
     const stage = this.selectedStage();
     if (!stage) return;

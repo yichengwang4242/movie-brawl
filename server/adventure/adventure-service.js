@@ -3,6 +3,7 @@
 const { AdventureCatalog } = require("./adventure-catalog.js");
 const { MemoryProfileRepository } = require("./profile-repository.js");
 const { GameRuleError } = require("../game/rules.js");
+const { RandomSource } = require("../game/random-source.js");
 
 class AdventureService {
   constructor(options = {}) {
@@ -21,7 +22,10 @@ class AdventureService {
     };
   }
 
-  createGameOptions(stageId, seed) {
+  createGameOptions(stageId, requestedSeed) {
+    const seed = Number.isInteger(requestedSeed)
+      ? requestedSeed
+      : RandomSource.freshSeed();
     const match = this.catalog.stage(stageId);
     if (!match) {
       throw new GameRuleError("STAGE_NOT_FOUND", "这个关卡不存在。");
@@ -51,6 +55,7 @@ class AdventureService {
             : "hard",
       enemyName: match.stage.bossName,
       enemyHealth: match.stage.health,
+      enemyOpeningHand: match.stage.openingHand,
       enemyDeck: this.catalog.buildEnemyDeck(match.adventure, match.stage, seed),
       playerBonusCards,
       encounter: match.stage,

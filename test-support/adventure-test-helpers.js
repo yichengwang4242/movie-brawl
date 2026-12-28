@@ -55,4 +55,10 @@ function createAdventureStageGame(adventure, stageIndex, seed = 200) {
   );
 }
 
-module.exports = { baseRole, createAdventureStageGame, placeCard };
+// Runs one beat of the stage rule, however many turns apart the beats are.
+function runBeat(game, beat = 1) {
+  game.state.turn = beat * game.encounter.pace;
+  game.encounter.beforeEnemyTurn();
+}
+
+module.exports = { baseRole, createAdventureStageGame, placeCard, runBeat };

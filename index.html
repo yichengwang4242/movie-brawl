@@ -11,8 +11,10 @@
     <title>电影大乱斗</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./battle.css" />
+    <link rel="stylesheet" href="./battle-motion.css" />
   </head>
-  <body>
+  <body data-view="adventure">
     <div class="boot-screen" id="boot-screen">
       <div class="boot-mark" data-i18n="brand.mark">影</div>
       <strong data-i18n="boot.loading">片场布置中</strong>
@@ -70,6 +72,17 @@
               <option value="hard" data-i18n="control.hard">影帝 · 困难</option>
             </select>
           </label>
+          <label class="difficulty-control motion-control">
+            <select
+              id="motion-select"
+              data-i18n-aria="control.motionAria"
+              aria-label="动画效果"
+            >
+              <option value="system" data-i18n="control.motionSystem" selected>动画 · 跟随系统</option>
+              <option value="full" data-i18n="control.motionFull">动画 · 开启</option>
+              <option value="reduced" data-i18n="control.motionReduced">动画 · 减弱</option>
+            </select>
+          </label>
           <div class="server-state" id="server-state">
             <span class="server-dot"></span>
             <span id="server-label" data-i18n="connection.connecting">连接中</span>
@@ -79,7 +92,7 @@
 
       <section class="view" id="battle-view" data-i18n-aria="battle.label" aria-label="对战">
         <div class="battle-layout">
-          <div class="cinema-stage">
+          <div class="cinema-stage" id="battle-stage">
             <div class="curtain-line top"></div>
 
             <section class="combatant-zone enemy-zone" data-i18n-aria="battle.enemyRegion" aria-label="对手区域">
@@ -122,31 +135,31 @@
               </div>
             </section>
 
-            <div class="turn-divider">
-              <div class="divider-line"></div>
+            <div class="turn-control">
               <div class="turn-medallion">
                 <span id="turn-label" data-i18n="battle.yourTurn">你的回合</span>
                 <strong id="turn-count">1</strong>
                 <small data-i18n="battle.round">场</small>
               </div>
-              <div class="turn-actions">
-                <button
-                  class="icon-button"
-                  id="restart-button"
-                  data-i18n-title="battle.restart"
-                  data-i18n-aria="battle.restart"
-                  title="重新开局"
-                  aria-label="重新开局"
-                  type="button"
-                >
-                  ↻
-                </button>
-                <button class="primary-button" id="end-turn-button" type="button">
-                  <span data-i18n="battle.endTurn">结束回合</span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              </div>
-              <div class="divider-line"></div>
+              <button class="primary-button" id="end-turn-button" type="button">
+                <span data-i18n="battle.endTurn">结束回合</span>
+                <span aria-hidden="true">›</span>
+              </button>
+              <button class="skip-button" id="skip-button" type="button" disabled>
+                <span data-i18n="battle.skip">跳过演出</span>
+                <span aria-hidden="true">»</span>
+              </button>
+              <button
+                class="icon-button"
+                id="restart-button"
+                data-i18n-title="battle.restart"
+                data-i18n-aria="battle.restart"
+                title="重新开局"
+                aria-label="重新开局"
+                type="button"
+              >
+                ↻
+              </button>
             </div>
 
             <section class="combatant-zone player-zone" data-i18n-aria="battle.playerRegion" aria-label="玩家区域">
@@ -197,10 +210,11 @@
             </section>
 
             <div class="curtain-line bottom"></div>
+            <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
           </div>
 
           <aside class="match-sidebar">
-            <section class="sidebar-panel log-panel">
+            <section class="sidebar-panel log-panel" id="log-panel">
               <div class="panel-heading">
                 <div>
                   <span class="panel-kicker" data-i18n="battle.liveKicker">现场记录</span>
@@ -227,6 +241,15 @@
                 <span><span data-i18n="battle.cost">费</span> <strong id="inspector-cost">0</strong></span>
               </div>
             </section>
+
+            <button
+              class="log-toggle"
+              id="log-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="log-panel"
+              data-i18n="battle.showLog"
+            >战报</button>
           </aside>
         </div>
       </section>

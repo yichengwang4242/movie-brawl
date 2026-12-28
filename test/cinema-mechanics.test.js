@@ -2,7 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createAdventureStageGame, placeCard } = require("../test-support/adventure-test-helpers.js");
+const {
+  createAdventureStageGame,
+  placeCard,
+  runBeat,
+} = require("../test-support/adventure-test-helpers.js");
 const cards = require("../cinema-city-cards.js");
 const adventure = require("../cinema-city-adventure.js");
 const { createGame, performAction, _internals } = require("../server/game-engine.js");
@@ -10,54 +14,49 @@ const { createGame, performAction, _internals } = require("../server/game-engine
 test("新艺城八种头目机制按各自节奏改变战局", () => {
   const clues = createAdventureStageGame(adventure, 0);
   clues.players.enemy.board = [];
-  clues.encounter.beforeEnemyTurn();
+  runBeat(clues);
   assert.equal(clues.players.enemy.board[0].role, "奋斗房拍档");
 
   const yinyang = createAdventureStageGame(adventure, 1);
-  yinyang.state.turn = 2;
   yinyang.players.player.board = [];
   const yinyangTarget = placeCard(yinyang, "player", { attack: 3 });
-  yinyang.encounter.beforeEnemyTurn();
+  runBeat(yinyang, 2);
   assert.equal(yinyangTarget.currentAttack, 2);
 
   const aces = createAdventureStageGame(adventure, 2);
   aces.players.enemy.board = [];
-  aces.encounter.beforeEnemyTurn();
+  runBeat(aces);
   assert.equal(aces.players.enemy.board[0].role, "高科技拍档");
 
   const happy = createAdventureStageGame(adventure, 3);
   happy.players.enemy.board = [];
-  happy.state.turn = 1;
-  happy.encounter.beforeEnemyTurn();
+  runBeat(happy);
   assert.equal(happy.players.enemy.board[0].role, "开心同学");
 
   const opera = createAdventureStageGame(adventure, 4);
   opera.players.enemy.board = [];
   placeCard(opera, "enemy");
   placeCard(opera, "enemy");
-  opera.encounter.beforeEnemyTurn();
+  runBeat(opera);
   assert.equal(opera.players.enemy.board.at(-1).role, "戏班同伴");
 
   const undercover = createAdventureStageGame(adventure, 5);
-  undercover.state.turn = 2;
   undercover.players.player.board = [];
   const signalTarget = placeCard(undercover, "player", { attack: 4 });
-  undercover.encounter.beforeEnemyTurn();
+  runBeat(undercover, 2);
   assert.equal(signalTarget.currentAttack, 3);
 
   const prison = createAdventureStageGame(adventure, 6);
-  prison.state.turn = 3;
   prison.players.player.board = [];
   const prisoner = placeCard(prison, "player", { cost: 2, health: 2 });
-  prison.encounter.beforeEnemyTurn();
+  runBeat(prison, 3);
   assert.equal(prison.players.player.board.length, 0);
   assert.equal(prison.players.player.hand.at(-1).instanceId, prisoner.instanceId);
   assert.equal(prisoner.cost, 3);
 
   const heroic = createAdventureStageGame(adventure, 7);
   heroic.players.enemy.board = [];
-  heroic.state.turn = 1;
-  heroic.encounter.beforeEnemyTurn();
+  runBeat(heroic);
   assert.equal(heroic.players.enemy.board[0].role, "义气拍档");
 });
 

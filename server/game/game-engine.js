@@ -8,21 +8,12 @@ const { EffectResolver } = require("./effect-resolver.js");
 const { AiDirector } = require("./ai-director.js");
 const { GameSerializer } = require("./game-serializer.js");
 const { DeathResolver } = require("./death-resolver.js");
+const { ActionRecorder } = require("./action-recorder.js");
 const { BossEncounter } = require("../adventure/boss-encounter.js");
 
 class GameEngine {
   constructor(options = {}) {
-    this.state = new GameState();
-    this.cards = new CardFactory({ seed: options.seed });
-    this.deaths = new DeathResolver(this.state);
-    this.combat = new CombatResolver(this.state, this.deaths);
-    this.effects = new EffectResolver(
-      this.state,
-      this.cards,
-      this.combat,
-      this.deaths,
-    );
-    this.deaths.setEffectResolver(this.effects);
+    this.assembleRules(new CardFactory({ seed: options.seed }));
     this.encounter = options.encounter
       ? new BossEncounter(this, options.encounter)
       : null;
@@ -36,8 +27,34 @@ class GameEngine {
       enemyDeck: options.enemyDeck,
       enemyName: options.enemyName,
       enemyHealth: options.enemyHealth,
+      enemyOpeningHand: options.enemyOpeningHand,
     });
     this.encounter?.setup();
+    this.recorder = new ActionRecorder(() => this.serializer.toStepState());
+    this.state.recorder = this.recorder;
+  }
+
+  assembleRules(cards) {
+    this.state = new GameState();
+    this.cards = cards;
+    this.deaths = new DeathResolver(this.state);
+    this.combat = new CombatResolver(this.state, this.deaths);
+    this.effects = new EffectResolver(
+      this.state,
+      this.cards,
+      this.combat,
+      this.deaths,
+    );
+    this.deaths.setEffectResolver(this.effects);
+  }
+
+  // The same rules over a separate, still empty state. It has no stage, AI,
+  // recorder, or log, which makes it cheap for trying moves out.
+  sandbox() {
+    const rules = Object.create(GameEngine.prototype);
+    rules.assembleRules(new CardFactory({ seed: 1 }));
+    rules.state.addLog = () => {};
+    return rules;
   }
 
   get players() {
@@ -85,6 +102,7 @@ class GameEngine {
   }
 
   performAction(action, side = "player") {
+    this.recorder.reset();
     this.assertPlayingTurn(side);
     if (!action || typeof action.type !== "string") {
       throw new GameRuleError("INVALID_ACTION", "动作格式不正确。");
@@ -95,10 +113,10 @@ class GameEngine {
         this.playCard(side, action.cardId);
         break;
       case "ATTACK":
-        this.combat.attack(side, action.attackerId, action.target);
+        this.attack(side, action.attackerId, action.target);
         break;
       case "HERO_ATTACK":
-        this.combat.heroAttack(side, action.target);
+        this.heroAttack(side, action.target);
         break;
       case "END_TURN":
         this.endPlayerTurn();
@@ -119,12 +137,31 @@ class GameEngine {
     }
   }
 
-  playCard(side, instanceId) {
-    const player = this.players[side];
-    const handIndex = player.hand.findIndex(
-      (card) => card.instanceId === instanceId,
+  attack(side, attackerId, target) {
+    this.recorder.step("attack", { side, attackerId, target }, () =>
+      this.combat.attack(side, attackerId, target),
     );
-    const card = player.hand[handIndex];
+  }
+
+  heroAttack(side, target) {
+    this.recorder.step("attack", { side, attackerId: "hero", target }, () =>
+      this.combat.heroAttack(side, target),
+    );
+  }
+
+  playCard(side, instanceId) {
+    const card = this.players[side].hand.find(
+      (candidate) => candidate.instanceId === instanceId,
+    );
+    this.recorder.step(
+      "play",
+      { side, card: card ? this.serializer.publicCard(card) : null },
+      () => this.resolvePlay(side, card),
+    );
+  }
+
+  resolvePlay(side, card) {
+    const player = this.players[side];
     if (!card) {
       throw new GameRuleError("CARD_NOT_FOUND", "这张牌已经不在手牌中。");
     }
@@ -192,20 +229,42 @@ class GameEngine {
   }
 
   endPlayerTurn() {
-    this.state.addLog("影迷结束回合，镜头转向对手。", "system");
-    this.state.beginTurn("enemy", this.cards);
-    if (this.phase === "playing") this.encounter?.beforeEnemyTurn();
+    this.recorder.step("turn", { side: "enemy" }, () => {
+      this.state.addLog("影迷结束回合，镜头转向对手。", "system");
+      this.state.beginTurn("enemy", this.cards);
+    });
+    if (this.phase === "playing") this.runEncounter();
     if (this.phase === "playing") this.ai.runTurn();
     if (this.phase === "playing") {
-      this.state.turn += 1;
-      this.state.beginTurn("player", this.cards);
-      this.encounter?.beforePlayerTurn();
-      this.state.addLog("镜头回到影迷手中。", "system");
+      this.recorder.step("turn", { side: "player" }, () => {
+        this.state.turn += 1;
+        this.state.beginTurn("player", this.cards);
+        this.encounter?.beforePlayerTurn();
+        this.state.addLog("镜头回到影迷手中。", "system");
+      });
     }
+  }
+
+  // Many stage rules only act on some turns. Every rule logs what it did, so a
+  // turn without a new log entry has nothing to show.
+  runEncounter() {
+    if (!this.encounter) return;
+    const { eventCounter } = this.state;
+    this.recorder.step(
+      "encounter",
+      { side: "enemy" },
+      () => this.encounter.beforeEnemyTurn(),
+      () => this.state.eventCounter > eventCounter,
+    );
   }
 
   toPublicState() {
     return this.serializer.toPublicState();
+  }
+
+  // Steps of the latest action, for the response to that action only.
+  actionSteps() {
+    return this.recorder.steps;
   }
 }
 

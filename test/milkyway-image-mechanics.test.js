@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {
   createAdventureStageGame,
   placeCard,
+  runBeat,
 } = require("../test-support/adventure-test-helpers.js");
 const cards = require("../milkyway-image-cards.js");
 const adventure = require("../milkyway-image-adventure.js");
@@ -13,56 +14,51 @@ const { createGame, performAction, _internals } = require("../server/game-engine
 test("银河映像八种头目机制按阵型与倒计时改变战局", () => {
   const fate = createAdventureStageGame(adventure, 0);
   fate.players.enemy.board = [];
-  fate.state.turn = 1;
-  fate.encounter.beforeEnemyTurn();
+  runBeat(fate);
   assert.equal(fate.players.enemy.board[0].role, "江湖路人");
 
   const deadlock = createAdventureStageGame(adventure, 1);
   deadlock.players.player.board = [];
   const marked = placeCard(deadlock, "player");
-  deadlock.encounter.beforeEnemyTurn();
+  runBeat(deadlock);
   assert.equal(marked.stunned, true);
 
   const countdown = createAdventureStageGame(adventure, 2);
-  countdown.state.turn = 1;
   const handBefore = countdown.players.enemy.hand.length;
-  countdown.encounter.beforeEnemyTurn();
+  runBeat(countdown);
   assert.equal(countdown.players.enemy.hand.length, handBefore + 1);
 
   const formation = createAdventureStageGame(adventure, 3);
   formation.players.enemy.board = [];
-  formation.encounter.beforeEnemyTurn();
-  formation.encounter.beforeEnemyTurn();
-  formation.encounter.beforeEnemyTurn();
+  runBeat(formation);
+  runBeat(formation);
+  runBeat(formation);
   assert.equal(formation.players.enemy.board.length, 3);
   assert.ok(formation.players.enemy.board.every((card) => card.currentAttack === 2));
 
   const search = createAdventureStageGame(adventure, 4);
   search.players.enemy.board = [];
-  search.state.turn = 1;
-  search.encounter.beforeEnemyTurn();
+  runBeat(search);
   assert.equal(search.players.enemy.board[0].role, "PTU警员");
 
   const election = createAdventureStageGame(adventure, 5);
-  election.state.turn = 1;
   const ballotHand = election.players.enemy.hand.length;
-  election.encounter.beforeEnemyTurn();
+  runBeat(election);
   assert.equal(election.players.enemy.hand.length, ballotHand + 1);
 
   const exiled = createAdventureStageGame(adventure, 6);
   exiled.players.enemy.health = 18;
   exiled.players.enemy.board = [];
-  exiled.encounter.beforeEnemyTurn();
+  runBeat(exiled);
   assert.equal(exiled.players.enemy.board.length, 2);
   assert.ok(exiled.players.enemy.board.every((card) => card.role === "追兵"));
   assert.ok(exiled.players.enemy.board.every((card) => card.keywords.includes("rush")));
-  exiled.encounter.beforeEnemyTurn();
+  runBeat(exiled);
   assert.equal(exiled.players.enemy.board.length, 2);
 
   const detective = createAdventureStageGame(adventure, 7);
   detective.players.enemy.board = [];
-  detective.state.turn = 1;
-  detective.encounter.beforeEnemyTurn();
+  runBeat(detective);
   assert.equal(detective.players.enemy.board[0].role, "进取人格");
   assert.ok(detective.players.enemy.board[0].keywords.includes("rush"));
 });

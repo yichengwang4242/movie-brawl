@@ -47,12 +47,21 @@ battler that can keep growing over time.
   Locked studio cards cannot enter the player's deck.
 - A 1v1 battle system with Film Power, decks, hands, boards, fatigue, and
   victory resolution.
-- Three independent AI strategies: Easy, Normal, and Hard.
+- Three independent AI strategies: Easy, Normal, and Hard. Hard plays its whole
+  turn out in advance, including your likely answer, without looking at your
+  hand or at the order of either deck.
 - Taunt, Shield, Rush, Lifesteal, Stun, Summon, Deathrattle, Retaliate,
   Fusion, Partner, Comeback, Return-to-Hand, Solo, Two-Track, and Handover
   mechanics, plus Premiere, Double Feature, Standoff, and Deadline sequencing.
 - Weapons have Attack and Durability, allowing the hero to attack once per
   turn while equipped.
+- Battles play out step by step: each card the opponent plays is shown, then
+  every attack, hit, and exit follows in order. The Skip button or Esc jumps to
+  the end of the turn.
+- The whole battle fits on one screen, on desktop and on phones, in front of the
+  studio's own backdrop.
+- Refreshing the page returns to the match in progress while the server is
+  running.
 - Collection search and filtering, deck composition details, and local career
   records.
 
@@ -77,6 +86,10 @@ Your language choice is saved in the current browser. Chinese and English use
 the same card rules, adventure progress, and `data/profile.json` save. Changing
 language does not restart an active match.
 
+The Motion menu follows the system's reduced-motion setting by default. Choose
+On to see full battle movement in this game even when system animations are off,
+or Reduced to turn it down.
+
 Save files carry a schema version and are migrated automatically. Invalid save
 data is preserved as a timestamped backup before the game starts a clean
 profile.
@@ -97,7 +110,9 @@ profile.
 ```text
 .
 ├── index.html                 # Page structure
-├── styles.css                # Visual design and responsive layout
+├── styles.css                # Visual design, shared components, and other views
+├── battle.css                # One-screen battle layout
+├── battle-motion.css         # Battle animation
 ├── app.js                    # Browser bootstrap
 ├── card-builders.js          # Shared role, spell, and weapon definition helpers
 ├── studio-registry.js        # Single registry for studio content and rule modules
@@ -116,6 +131,8 @@ profile.
 ├── milkyway-image-adventure.js # Sixth eight-stage adventure
 ├── starter-cards.js          # Beginner common cards
 ├── assets/                   # Original game visual assets
+│   └── cards/                # Card pictures (WebP), named by a card's `art`;
+│                             # source/ holds the SVG originals
 ├── localization/             # UI, card, film, adventure, and log translations
 ├── server.js                 # HTTP server and static asset entrypoint
 ├── client/
@@ -123,6 +140,13 @@ profile.
 │   ├── i18n.js               # Browser localization entrypoint
 │   ├── game-api-client.js    # Match API client
 │   ├── battle-view.js        # Battle board view
+│   ├── match-inspector.js    # Stage rule or opening text in the info bar
+│   ├── battle-director.js    # Plays an action's steps in order; skipping
+│   ├── stage-motion.js       # Lunges, card reveals, exits, and turn banners
+│   ├── attack-selection.js   # Selected attacker and the resulting action
+│   ├── match-session.js      # Returns to the open match after a refresh
+│   ├── motion-settings.js    # System or per-game motion preference
+│   ├── view-switcher.js      # Adventure, battle, and collection tabs
 │   ├── combat-feedback.js    # Damage/heal numbers, hit flashes, fresh log lines
 │   ├── practice-settings.js  # Remembered practice AI difficulty
 │   ├── card-renderer.js      # Card and inspector rendering
@@ -151,12 +175,14 @@ profile.
 │       ├── milkyway-image-effect-handlers.js # Standoff and Deadline effects
 │       ├── effect-handler-extensions.js # Registers studio-specific effect groups
 │       ├── ai-director.js    # AI turn orchestration
-│       ├── ai/               # Three AI difficulty strategies
+│       ├── ai/               # Three AI difficulty strategies and the turn planner
 │       └── game-serializer.js # Client-safe match state
 └── test/
     ├── content-and-adventure.test.js # Card data and progression rules
     ├── *-mechanics.test.js   # One focused suite per studio
     ├── game-engine.test.js   # Core combat regression tests
+    ├── hard-ai.test.js       # Turn planning, fairness, and AI strength
+    ├── difficulty-balance.test.js # Simulated win rates for boss stages
     ├── profile-repository.test.js # Save validation and migration
     ├── registry-and-http.test.js # Content registration and HTTP boundaries
     ├── i18n.test.js          # Chinese and English coverage
@@ -178,6 +204,17 @@ effect handlers. Adding another studio begins with one registry entry instead
 of editing the game engine. Reward cards use standard constructed-play data and
 never inherit a boss's bonus health, exclusive weapon, or encounter ability.
 
+Hard AI uses `TurnPlanner`, which tries lines of plays and attacks in a
+`MatchSandbox`: copies of the match that run the real rules without touching the
+match itself. `PositionEvaluator` rates where each line ends. The number of
+positions per decision is capped, so a crowded board does not stall the game.
+
+Boss stages are tuned with plain stage data. `mechanicPace` sets how many enemy
+turns pass between two beats of the stage rule, `starSupport` limits how many
+star cards join the boss's studio cards, and `openingHand` sets how many cards
+the boss starts with. Stages that leave them out keep the defaults: every turn,
+no limit, and three cards.
+
 Existing card IDs are protected by a versioned contract because collection
 saves store those IDs. An intentional ID change must add a profile migration
 before the contract is updated.
@@ -189,11 +226,11 @@ npm test
 ```
 
 The test suite covers card data, the beginner mana curve, server-side action
-validation, three AI strategies, combat keywords, Deathrattle resolution,
-card-zone transitions, all studio boss rules, adventure progression and
-rewards, save migration, registered HTTP/static boundaries, bilingual content,
-and architecture rules that prevent the project from collapsing back into a
-monolith.
+validation, three AI strategies, simulated stage difficulty, combat keywords,
+Deathrattle resolution, card-zone transitions, all studio boss rules,
+adventure progression and rewards, save migration, registered HTTP/static
+boundaries, bilingual content, and architecture rules that prevent the project
+from collapsing back into a monolith.
 
 ## Development Status
 

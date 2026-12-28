@@ -47,7 +47,7 @@ class MilkywayImageEncounterRules {
   }
 
   branchingFate() {
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       this.summon("江湖路人", 1, 1, "路");
       this.engine.state.addLog("命运岔路出现一名江湖路人。", "encounter");
       return;
@@ -78,7 +78,7 @@ class MilkywayImageEncounterRules {
   }
 
   seventyTwoHours() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.engine.state.drawCards("enemy", 1, this.engine.cards);
       this.engine.state.addLog("倒计时 72 小时：头目抽 1 张牌。", "encounter");
@@ -110,7 +110,7 @@ class MilkywayImageEncounterRules {
   }
 
   lostGunSearch() {
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       if (this.engine.players.enemy.board.length < 2) {
         this.summon("PTU警员", 1, 1, "警");
         this.engine.state.addLog("失枪搜索线补入一名 PTU 警员。", "encounter");
@@ -128,7 +128,7 @@ class MilkywayImageEncounterRules {
   }
 
   electionNight() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.engine.state.drawCards("enemy", 1, this.engine.cards);
       this.engine.state.addLog("拉票阶段：头目抽 1 张牌。", "encounter");
@@ -162,7 +162,7 @@ class MilkywayImageEncounterRules {
   }
 
   sevenPersonalities() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.summon("进取人格", 2, 2, "进", ["rush"]);
       this.engine.state.addLog("进取人格现身并获得疾冲。", "encounter");

@@ -1,6 +1,11 @@
 "use strict";
 
 class RandomSource {
+  // A new match seed for callers that did not ask for a reproducible one.
+  static freshSeed() {
+    return 1 + Math.floor(Math.random() * 0xfffffffe);
+  }
+
   constructor(seed = Date.now()) {
     const normalized = Number.isInteger(seed) ? seed >>> 0 : Date.now() >>> 0;
     this.seed = normalized || 1;

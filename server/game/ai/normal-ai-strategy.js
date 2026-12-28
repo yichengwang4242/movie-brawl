@@ -1,7 +1,6 @@
 "use strict";
 
 const { AiStrategy } = require("./ai-strategy.js");
-const { CombatResolver } = require("../combat-resolver.js");
 
 class NormalAiStrategy extends AiStrategy {
   chooseCard() {
@@ -14,25 +13,19 @@ class NormalAiStrategy extends AiStrategy {
   }
 
   chooseTarget(attacker, options = {}) {
-    const player = this.engine.players.player;
-    const taunts = this.forcedTaunts().sort(
-      (left, right) =>
-        left.currentHealth - right.currentHealth ||
-        right.currentAttack - left.currentAttack,
-    );
-    if (taunts.length) return taunts[0].instanceId;
-
-    const canHitHero =
-      options.heroAttacker ||
-      CombatResolver.canAttack(attacker, "hero");
-    if (
-      canHitHero &&
-      (attacker.currentAttack >= player.health || player.board.length === 0)
-    ) {
-      return "hero";
+    const { forced, cards, hero } = this.targetOptions(attacker, options);
+    if (forced) {
+      return (
+        cards.sort(
+          (left, right) =>
+            left.currentHealth - right.currentHealth ||
+            right.currentAttack - left.currentAttack,
+        )[0]?.instanceId || null
+      );
     }
+    if (hero && this.hasLethal()) return "hero";
 
-    const killable = player.board
+    const killable = cards
       .filter((card) => card.currentHealth <= attacker.currentAttack)
       .sort(
         (left, right) =>
@@ -40,8 +33,8 @@ class NormalAiStrategy extends AiStrategy {
           left.currentHealth - right.currentHealth,
       );
     if (killable.length) return killable[0].instanceId;
-    if (canHitHero) return "hero";
-    return player.board[0]?.instanceId || null;
+    if (hero) return "hero";
+    return cards[0]?.instanceId || null;
   }
 }
 

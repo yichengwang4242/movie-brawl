@@ -1,7 +1,6 @@
 // Turns the difference between two server states into short-lived visual cues:
-// floating damage/heal numbers, hit flashes, entrance animations, and fresh
-// battle-log highlights. The server resolves a whole enemy turn in one
-// response, so these cues are the only way the player sees what changed.
+// floating damage/heal numbers, hit flashes, stat changes, entrance animations,
+// and fresh battle-log highlights.
 export const EFFECT_DURATION_MS = 1100;
 
 const SIDES = ["player", "enemy"];
@@ -43,6 +42,7 @@ export class CombatFeedback {
       for (const card of game[side].board) {
         cards.set(card.instanceId, {
           health: card.currentHealth,
+          attack: card.currentAttack,
           shield: Boolean(card.shield),
         });
       }
@@ -63,9 +63,15 @@ export class CombatFeedback {
         continue;
       }
       const delta = current.health - previous.health;
+      const attackDelta = current.attack - previous.attack || 0;
       const shieldBroken = previous.shield && !current.shield;
-      if (delta || shieldBroken) {
-        cards.set(instanceId, { entering: false, delta, shieldBroken });
+      if (delta || attackDelta || shieldBroken) {
+        cards.set(instanceId, {
+          entering: false,
+          delta,
+          attackDelta,
+          shieldBroken,
+        });
       }
     }
     const heroes = {};
@@ -97,7 +103,12 @@ export class CombatFeedback {
     if (effect.entering) node.classList.add("fx-enter");
     if (effect.delta < 0 || effect.shieldBroken) node.classList.add("fx-hit");
     if (effect.delta > 0) node.classList.add("fx-heal");
-    if (effect.delta) node.appendChild(this.floatNumber(effect.delta));
+    if (effect.delta) node.appendChild(CombatFeedback.floatNumber(effect.delta));
+    if (effect.attackDelta) {
+      node
+        .querySelector(".card-attack")
+        .classList.add(effect.attackDelta > 0 ? "fx-stat-up" : "fx-stat-down");
+    }
   }
 
   // Hero panels persist between renders, so each change is shown only once.
@@ -109,7 +120,7 @@ export class CombatFeedback {
     node.classList.remove("fx-hit", "fx-heal");
     void node.offsetWidth;
     node.classList.add(className);
-    node.appendChild(this.floatNumber(delta));
+    node.appendChild(CombatFeedback.floatNumber(delta));
     clearTimeout(node.fxTimer);
     node.fxTimer = setTimeout(
       () => node.classList.remove(className),
@@ -117,7 +128,7 @@ export class CombatFeedback {
     );
   }
 
-  floatNumber(delta) {
+  static floatNumber(delta) {
     const float = document.createElement("span");
     float.className = `fx-float ${delta < 0 ? "fx-float-damage" : "fx-float-heal"}`;
     float.setAttribute("aria-hidden", "true");

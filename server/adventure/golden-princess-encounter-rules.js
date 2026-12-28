@@ -35,7 +35,7 @@ class GoldenPrincessEncounterRules {
   }
 
   ghostLanternProgramme() {
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       this.summon("兰若幽灯", 1, 1, "灯");
       return;
     }
@@ -64,7 +64,7 @@ class GoldenPrincessEncounterRules {
   }
 
   killerContract() {
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       const target = [...this.engine.players.player.board].sort(
         (left, right) => right.currentAttack - left.currentAttack,
       )[0];
@@ -86,7 +86,7 @@ class GoldenPrincessEncounterRules {
   }
 
   finalLap() {
-    if (this.engine.turn % 2 !== 0) return;
+    if (this.encounter.beat % 2 !== 0) return;
     const target = [...this.engine.players.enemy.board].sort(
       (left, right) => left.currentHealth - right.currentHealth,
     )[0];
@@ -135,7 +135,7 @@ class GoldenPrincessEncounterRules {
       this.summon("曲谱剑客", 2, 1, "曲");
       return;
     }
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       target.shield = true;
       this.engine.state.addLog(`${target.role}听琴定神，获得护盾。`, "encounter");
       return;
@@ -145,7 +145,7 @@ class GoldenPrincessEncounterRules {
   }
 
   midnightRun() {
-    if (this.engine.turn % 2 !== 0) {
+    if (this.encounter.beat % 2 !== 0) {
       this.summon("午夜摩托手", 2, 1, "车", ["rush"]);
       return;
     }
@@ -155,7 +155,7 @@ class GoldenPrincessEncounterRules {
   }
 
   midnightDoubleBill() {
-    const beat = (this.engine.turn - 1) % 3;
+    const beat = (this.encounter.beat - 1) % 3;
     if (beat === 0) {
       this.summon("子夜重案警员", 2, 1, "警", ["rush"]);
       this.engine.state.drawCards("enemy", 1, this.engine.cards);
