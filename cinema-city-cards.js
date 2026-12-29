@@ -26,6 +26,7 @@
       health: 2,
       motif: "珍",
       palette: "teal",
+      art: "lam-ah-chun",
       text: "拍档：若另有友方角色，抽 1 张牌。",
       effects: [{
         type: "withPartner",
@@ -38,6 +39,7 @@
       cost: 2,
       motif: "计",
       palette: "amber",
+      art: "mastermind-plan",
       text: "使一个其他友方角色转场回到手牌，其费用降低 1；抽 1 张牌。",
       effects: [
         { type: "returnFriendlyToHand", costAdjustment: -1 },
@@ -52,6 +54,7 @@
       durability: 1,
       motif: "伞",
       palette: "crimson",
+      art: "trick-umbrella",
       text: "拍档：若场上有友方角色，使一个随机友方角色获得护盾。",
       effects: [{
         type: "withPartner",
@@ -67,6 +70,7 @@
       health: 3,
       motif: "明",
       palette: "steel",
+      art: "koo-chi-ming",
       text: "拍档：己方英雄恢复 1 点生命。",
       effects: [{
         type: "withPartner",
@@ -82,6 +86,7 @@
       health: 3,
       motif: "瑜",
       palette: "violet",
+      art: "siu-yu",
       text: "护盾。亡语：抽 1 张牌。",
       keywords: ["shield", "deathrattle"],
       deathEffects: [{ type: "draw", amount: 1 }],
@@ -92,6 +97,7 @@
       cost: 2,
       motif: "错",
       palette: "teal",
+      art: "ghostly-mix-up",
       text: "召唤两个 1/1 错摸幻影。反转：己方英雄恢复 2 点生命。",
       effects: [
         {
@@ -114,6 +120,7 @@
       health: 2,
       motif: "笑",
       palette: "gold",
+      art: "happy-student",
       text: "拍档：自身获得 +1 攻击。",
       effects: [{
         type: "withPartner",
@@ -126,6 +133,7 @@
       cost: 2,
       motif: "愿",
       palette: "crimson",
+      art: "youthful-wish",
       text: "一个随机友方角色 +1/+1。反转：抽 1 张牌。",
       effects: [
         { type: "buffRandomFriendly", attack: 1, health: 1 },
@@ -140,6 +148,7 @@
       durability: 3,
       motif: "棒",
       palette: "teal",
+      art: "relay-baton",
       text: "拍档：一个随机友方角色获得 +1 攻击。",
       effects: [{
         type: "withPartner",
@@ -155,6 +164,7 @@
       health: 3,
       motif: "秋",
       palette: "steel",
+      art: "ko-chow",
       text: "反转：抽 1 张牌。",
       effects: [{
         type: "comeback",
@@ -167,6 +177,7 @@
       cost: 2,
       motif: "号",
       palette: "teal",
+      art: "rooftop-signal",
       text: "一个随机敌方角色失去 2 点攻击。拍档：抽 1 张牌。",
       effects: [
         { type: "weakenRandomEnemy", amount: 2 },
@@ -181,6 +192,7 @@
       durability: 2,
       motif: "轮",
       palette: "crimson",
+      art: "police-revolver",
       text: "反转：对生命最低的敌方角色造成 2 点伤害。",
       effects: [{
         type: "comeback",
@@ -196,6 +208,7 @@
       health: 3,
       motif: "友",
       palette: "amber",
+      art: "prison-friend",
       text: "拍档：自身获得 +1 攻击。",
       effects: [{
         type: "withPartner",
@@ -208,6 +221,7 @@
       cost: 1,
       motif: "换",
       palette: "steel",
+      art: "cell-swap",
       text: "使一个其他友方角色转场回到手牌，其费用降低 1；使一个随机友方角色获得护盾。",
       effects: [
         { type: "returnFriendlyToHand", costAdjustment: -1 },
@@ -222,6 +236,7 @@
       durability: 2,
       motif: "盘",
       palette: "steel",
+      art: "canteen-tray",
       text: "拍档：己方英雄恢复 1 点生命。",
       effects: [{
         type: "withPartner",
@@ -240,6 +255,7 @@
       health: 3,
       motif: "K",
       palette: "teal",
+      art: "king-kong",
       rarity: "头目",
       text: "疾冲。拍档：抽 1 张牌。",
       keywords: ["rush"],
@@ -257,6 +273,7 @@
       health: 5,
       motif: "云",
       palette: "crimson",
+      art: "cho-wan",
       rarity: "头目",
       text: "护盾。拍档：一个随机友方角色 +1/+1。",
       keywords: ["shield"],
@@ -274,6 +291,7 @@
       health: 6,
       motif: "豪",
       palette: "amber",
+      art: "sung-tse-ho",
       rarity: "最终头目",
       text: "反转：召唤一个 2/1 且具有疾冲的义气拍档。",
       effects: [{

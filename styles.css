@@ -557,10 +557,10 @@ p {
     #51342a;
 }
 
-/* A drawn card shows its ink painting, signed with the card's one-character
+/* An illustrated card shows its picture, signed with the card's one-character
    mark as a red seal. */
 .illustrated .card-art {
-  background: var(--card-picture) 50% 35% / cover;
+  background: var(--card-picture) 50% 15% / cover;
 }
 
 .illustrated .spotlight {

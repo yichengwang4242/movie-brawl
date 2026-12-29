@@ -6,6 +6,8 @@ Hong Kong and Mainland Chinese films and television series.
 > Current version: `0.1.0` solo adventure MVP. Card balance and content are
 > still in development. PVP, accounts, and cloud saves are not included yet.
 
+![Twelve of the card pictures, from a swordswoman in a bamboo forest to a runaway bride](docs/screenshots/card-art.webp)
+
 ![Shaw Studio adventure screen](docs/screenshots/shaw-adventure.jpg)
 
 ![Server-authoritative card battle](docs/screenshots/battle.jpg)
@@ -22,6 +24,10 @@ battler that can keep growing over time.
 ## Game Content
 
 - 10 stars with 6 character cards each, for a total of 60 character cards.
+- 131 of the 213 cards have a picture so far, all in one anime-inspired style:
+  the whole Basic set, all six studios, and the first star cards. The others
+  still show a one-character mark. The characters have original faces rather
+  than those of the actors.
 - Instant Chinese and English switching across the interface, all 213 cards,
   adventure content, battle logs, and error messages.
 - A 15-card beginner deck with four 1-cost cards, five 2-cost cards, four
@@ -131,8 +137,7 @@ profile.
 ├── milkyway-image-adventure.js # Sixth eight-stage adventure
 ├── starter-cards.js          # Beginner common cards
 ├── assets/                   # Original game visual assets
-│   └── cards/                # Card pictures (WebP), named by a card's `art`;
-│                             # source/ holds the SVG originals
+│   └── cards/                # Card pictures (720×600 WebP), named by a card's `art`
 ├── localization/             # UI, card, film, adventure, and log translations
 ├── server.js                 # HTTP server and static asset entrypoint
 ├── client/

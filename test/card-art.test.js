@@ -19,17 +19,17 @@ test("每张有卡图的牌都能取到图片，也没有多余的图片", () =>
     const file = catalog.resolve(`/assets/cards/${card.art}.webp`);
     assert.ok(file, `${card.role} 的卡图地址应可访问`);
     assert.equal(file.contentType, "image/webp");
-    const header = readFileSync(file.filename).subarray(0, 12).toString("latin1");
+    const picture = readFileSync(file.filename);
+    const header = picture.subarray(0, 12).toString("latin1");
     assert.match(header, /^RIFF.{4}WEBP$/s, card.role);
+    assert.ok(picture.length < 200 * 1024, `${card.role} 的卡图应小于 200 KB`);
   }
   const names = [...new Set(illustrated.map((card) => card.art))].sort();
-  const files = (folder, extension) =>
-    readdirSync(path.join(root, folder))
-      .filter((name) => name.endsWith(extension))
-      .map((name) => name.slice(0, -extension.length))
-      .sort();
-  assert.deepEqual(files("assets/cards", ".webp"), names);
-  assert.deepEqual(files("assets/cards/source", ".svg"), names, "应保留原稿");
+  assert.deepEqual(
+    readdirSync(path.join(root, "assets/cards")).sort(),
+    names.map((name) => `${name}.webp`).sort(),
+    "只放游戏用的小图，原图不进仓库",
+  );
   assert.equal(catalog.resolve("/assets/cards/../../package.json"), null);
 });
 

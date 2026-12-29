@@ -26,6 +26,7 @@
       health: 2,
       motif: "秋",
       palette: "teal",
+      art: "ng-ah-chau",
       text: "独角：若没有其他友方角色，抽 1 张牌。",
       effects: [{
         type: "soloSpotlight",
@@ -41,6 +42,7 @@
       health: 2,
       motif: "芬",
       palette: "amber",
+      art: "beethoven",
       text: "接班：若本回合已有友方角色退场，自身 +1/+1。",
       effects: [{
         type: "handover",
@@ -53,6 +55,7 @@
       cost: 2,
       motif: "警",
       palette: "crimson",
+      art: "police-pincer",
       text: "对生命最低的敌方角色造成 1 点伤害。双线：领先时再伤害敌方英雄 1 点，否则召唤一个 1/1 巡逻警员。",
       effects: [
         { type: "damageWeakestEnemyMinion", amount: 1 },
@@ -76,6 +79,7 @@
       health: 3,
       motif: "骠",
       palette: "gold",
+      art: "uncle-bill",
       text: "双线：领先时自身获得 +1 攻击，否则己方英雄恢复 2 点生命。",
       effects: [{
         type: "twoTrack",
@@ -92,6 +96,7 @@
       health: 3,
       motif: "婶",
       palette: "coral",
+      art: "aunt-bill",
       text: "独角：若没有其他友方角色，抽 1 张牌。",
       effects: [{
         type: "soloSpotlight",
@@ -104,6 +109,7 @@
       cost: 1,
       motif: "彩",
       palette: "gold",
+      art: "lottery-ticket",
       text: "双线：领先时一个随机友方角色获得 +1 攻击，否则抽 1 张牌。",
       effects: [{
         type: "twoTrack",
@@ -120,6 +126,7 @@
       health: 4,
       motif: "徐",
       palette: "steel",
+      art: "mr-tsui",
       text: "独角：己方英雄恢复 2 点生命。",
       effects: [{
         type: "soloSpotlight",
@@ -135,6 +142,7 @@
       health: 3,
       motif: "叶",
       palette: "jade",
+      art: "miss-yip",
       text: "接班：一个随机友方角色获得护盾。",
       effects: [{
         type: "handover",
@@ -147,6 +155,7 @@
       cost: 2,
       motif: "援",
       palette: "jade",
+      art: "street-support",
       text: "召唤一个 1/2 且具有嘲讽的社区义工。接班：抽 1 张牌。",
       effects: [
         {
@@ -172,6 +181,7 @@
       health: 2,
       motif: "霍",
       palette: "crimson",
+      art: "fok-ming-ming",
       text: "疾冲。独角：自身获得 +0/+1。",
       keywords: ["rush"],
       effects: [{
@@ -185,6 +195,7 @@
       cost: 2,
       motif: "讯",
       palette: "teal",
+      art: "field-radio",
       text: "双线：领先时一个随机友方角色 +1/+1，否则抽 1 张牌。",
       effects: [{
         type: "twoTrack",
@@ -200,6 +211,7 @@
       durability: 2,
       motif: "索",
       palette: "steel",
+      art: "flight-rigging",
       text: "接班：对生命最低的敌方角色造成 2 点伤害。",
       effects: [{
         type: "handover",
@@ -215,6 +227,7 @@
       health: 3,
       motif: "雄",
       palette: "amber",
+      art: "ah-hung",
       text: "接班：抽 1 张牌。",
       effects: [{
         type: "handover",
@@ -230,6 +243,7 @@
       health: 2,
       motif: "M",
       palette: "coral",
+      art: "mimi",
       text: "独角：自身获得护盾。",
       effects: [{
         type: "soloSpotlight",
@@ -242,6 +256,7 @@
       cost: 2,
       motif: "接",
       palette: "amber",
+      art: "mongkok-backup",
       text: "召唤一个 2/1 街头接应。双线：领先时使其获得疾冲，否则己方英雄恢复 2 点生命。",
       effects: [
         {
@@ -268,6 +283,7 @@
       health: 4,
       motif: "茜",
       palette: "crimson",
+      art: "ng-lok-sin",
       rarity: "头目",
       text: "疾冲。独角：自身获得护盾。",
       keywords: ["rush"],
@@ -285,6 +301,7 @@
       health: 6,
       motif: "尺",
       palette: "gold",
+      art: "sampan-captain",
       rarity: "头目",
       text: "双线：领先时己方英雄恢复 2 点生命，否则抽 1 张牌。",
       effects: [{
@@ -302,6 +319,7 @@
       health: 6,
       motif: "黎",
       palette: "steel",
+      art: "yip-kim-fei",
       rarity: "最终头目",
       text: "接班：召唤一个 2/2 且具有嘲讽的黎明同伴。",
       effects: [{

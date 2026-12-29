@@ -326,6 +326,7 @@
       durability: 3,
       motif: "剑",
       palette: "jade",
+      art: "green-destiny",
       text: "吸血。3 点攻击，3 点耐久。",
       keywords: ["lifesteal"],
     }),

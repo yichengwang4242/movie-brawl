@@ -26,6 +26,7 @@
       health: 1,
       motif: "冰",
       palette: "steel",
+      art: "ice-worker",
       text: "连拍：若本回合已打出另一张牌，自身 +0/+1。",
       effects: [{
         type: "combo",
@@ -38,6 +39,7 @@
       cost: 2,
       motif: "破",
       palette: "crimson",
+      art: "ice-breakout",
       text: "对生命最低的敌方角色造成 2 点伤害。连拍：抽 1 张牌。",
       effects: [
         { type: "damageWeakestEnemyMinion", amount: 2 },
@@ -52,6 +54,7 @@
       durability: 2,
       motif: "双",
       palette: "amber",
+      art: "nunchaku",
       text: "2 点攻击，2 点耐久。连拍：对一个随机敌人造成 1 点伤害。",
       effects: [{
         type: "combo",
@@ -67,6 +70,7 @@
       health: 1,
       motif: "纸",
       palette: "violet",
+      art: "paper-double",
       text: "亡语：召唤一个 1/1 纸人。",
       keywords: ["deathrattle"],
       deathEffects: [{
@@ -81,6 +85,7 @@
       cost: 2,
       motif: "符",
       palette: "gold",
+      art: "binding-talisman",
       text: "随机敌方角色眩晕一回合。连拍：获得 1 点临时戏力。",
       effects: [
         { type: "stunRandomEnemy" },
@@ -95,6 +100,7 @@
       durability: 2,
       motif: "桃",
       palette: "jade",
+      art: "exorcist-sword",
       text: "3 点攻击，2 点耐久。连拍：召唤一个 1/1 纸人。",
       effects: [{
         type: "combo",
@@ -114,6 +120,7 @@
       health: 2,
       motif: "茶",
       palette: "amber",
+      art: "teapot",
       text: "入场：召唤一个 1/1 福星拍档。",
       effects: [{
         type: "summon",
@@ -127,6 +134,7 @@
       cost: 3,
       motif: "福",
       palette: "gold",
+      art: "five-lucky-stars",
       text: "所有友方角色 +1/+0。连拍：所有友方角色获得疾冲。",
       effects: [
         { type: "buffAllFriendly", attack: 1, health: 0 },
@@ -141,6 +149,7 @@
       durability: 1,
       motif: "车",
       palette: "steel",
+      art: "getaway-van",
       text: "装备：抽 1 张牌。",
       effects: [{ type: "draw", amount: 1 }],
     }),
@@ -153,6 +162,7 @@
       health: 2,
       motif: "鹰",
       palette: "jade",
+      art: "field-commando",
       text: "疾冲。特技：若己方英雄装备武器，自身获得 +1 攻击。",
       keywords: ["rush"],
       effects: [{
@@ -166,6 +176,7 @@
       cost: 3,
       motif: "伏",
       palette: "jade",
+      art: "jungle-ambush",
       text: "召唤两个 1/1 且具有疾冲的突击队员。连拍：对敌方英雄造成 1 点伤害。",
       effects: [
         {
@@ -193,6 +204,7 @@
       durability: 2,
       motif: "刃",
       palette: "steel",
+      art: "combat-knife",
       text: "装备：随机友方角色获得疾冲。连拍：随机友方角色获得 +1 攻击。",
       effects: [
         { type: "rushRandomFriendly" },
@@ -211,6 +223,7 @@
       health: 2,
       motif: "林",
       palette: "jade",
+      art: "medicine-hall-disciple",
       text: "特技：若己方英雄装备武器，自身 +0/+1。",
       effects: [{
         type: "whileArmed",
@@ -223,6 +236,7 @@
       cost: 3,
       motif: "影",
       palette: "gold",
+      art: "shadowless-kick",
       text: "对生命最低的敌方角色造成 3 点伤害。连拍：对敌方英雄造成 1 点伤害。",
       effects: [
         { type: "damageWeakestEnemyMinion", amount: 3 },
@@ -240,6 +254,7 @@
       durability: 2,
       motif: "棍",
       palette: "amber",
+      art: "medicine-hall-staff",
       text: "装备：随机友方角色获得 +1 攻击。连拍：抽 1 张牌。",
       effects: [
         { type: "buffRandomFriendly", attack: 1, health: 0 },
@@ -258,6 +273,7 @@
       health: 3,
       motif: "马",
       palette: "steel",
+      art: "ma-yu-lung",
       rarity: "头目",
       text: "疾冲。连拍：获得 1 点临时戏力。",
       keywords: ["rush"],
@@ -275,6 +291,7 @@
       health: 4,
       motif: "警",
       palette: "crimson",
+      art: "chan-ka-kui",
       rarity: "头目",
       text: "疾冲。特技：若己方英雄装备武器，对生命最低的敌方角色造成 2 点伤害。",
       keywords: ["rush"],
@@ -292,6 +309,7 @@
       health: 6,
       motif: "龙",
       palette: "gold",
+      art: "tang-lung",
       rarity: "最终头目",
       text: "疾冲。入场：抽 1 张牌。",
       keywords: ["rush"],
